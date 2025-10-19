@@ -1,3 +1,132 @@
+'use client';
+
+import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useCards } from '@/lib/hooks/use-cards';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Plus, Search, Frown } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import type { Card as CardType } from '@/lib/types';
+
 export default function Home() {
-  return <></>;
+  const { cards, loading } = useCards();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [placeholderImage, setPlaceholderImage] = useState<string | undefined>();
+
+  useEffect(() => {
+    const cardPlaceholder = PlaceHolderImages.find(p => p.id === 'card-placeholder');
+    if (cardPlaceholder) {
+      setPlaceholderImage(cardPlaceholder.imageUrl);
+    }
+  }, []);
+
+  const filteredCards = useMemo(() => {
+    if (!searchTerm) {
+      return cards;
+    }
+    return cards.filter(
+      (card) =>
+        card.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        card.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        card.edition.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        card.collection.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [cards, searchTerm]);
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="mb-8 flex flex-col items-center justify-between gap-4 md:flex-row">
+        <div className="relative w-full max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder="Buscar por nome, tipo, edição..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+            aria-label="Buscar cards"
+          />
+        </div>
+        <Link href="/add" passHref>
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Adicionar Card
+          </Button>
+        </Link>
+      </div>
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <Card key={index}>
+              <CardHeader>
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="aspect-[4/5.6] w-full" />
+              </CardContent>
+              <CardFooter>
+                 <Skeleton className="h-4 w-1/4" />
+              </CardFooter>
+            </Card>
+          ))}
+        </div>
+      ) : filteredCards.length > 0 ? (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredCards.map((card: CardType) => (
+            <Link key={card.id} href={`/cards/${card.id}`} passHref>
+              <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:scale-105">
+                <CardHeader>
+                  <CardTitle className="font-headline truncate text-xl">{card.name}</CardTitle>
+                </CardHeader>
+                <CardContent className="flex-grow flex flex-col justify-center">
+                  <div className="aspect-[4/5.6] w-full relative overflow-hidden rounded-md bg-muted">
+                    <Image
+                      src={card.imageUrl || placeholderImage || '/placeholder.svg'}
+                      alt={`Imagem do card ${card.name}`}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover"
+                      data-ai-hint="card game"
+                    />
+                  </div>
+                </CardContent>
+                <CardFooter className="flex justify-between items-center text-sm text-muted-foreground">
+                  <p>{card.type}</p>
+                  <p>{card.edition}</p>
+                </CardFooter>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-16 flex flex-col items-center justify-center text-center">
+          <Frown className="h-16 w-16 text-muted-foreground" />
+          <h2 className="mt-4 text-2xl font-headline font-semibold">Nenhum card encontrado</h2>
+          <p className="mt-2 text-muted-foreground">
+            {searchTerm ? `Nenhum resultado para "${searchTerm}".` : 'Seu inventário está vazio.'}
+          </p>
+          {!searchTerm && (
+             <Link href="/add" passHref>
+                <Button className="mt-6">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Adicionar seu primeiro card
+                </Button>
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }

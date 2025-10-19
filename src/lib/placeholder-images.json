@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "card-placeholder",
+      "description": "A placeholder image for a trading card.",
+      "imageUrl": "https://images.unsplash.com/photo-1503482618211-c70b46ede8b0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjYXJkJTIwZ2FtZXxlbnwwfHx8fDE3NjA4OTE3NzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "card game"
+    }
+  ]
 }
