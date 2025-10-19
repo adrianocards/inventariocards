@@ -28,6 +28,7 @@ export default function AddCardPage() {
         description: 'Não foi possível adicionar o card. Tente novamente.',
         variant: 'destructive',
       });
+    } finally {
       setIsSubmitting(false);
     }
   };

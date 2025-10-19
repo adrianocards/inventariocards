@@ -38,6 +38,7 @@ export default function EditCardPage() {
         description: 'Não foi possível atualizar o card. Tente novamente.',
         variant: 'destructive',
       });
+    } finally {
       setIsSubmitting(false);
     }
   };
