@@ -120,14 +120,3 @@ export const deleteCard = async (cardId: string): Promise<void> => {
   // Delete the document from Firestore
   await deleteDoc(cardRef);
 };
-
-export const getCard = async (cardId: string): Promise<Card | null> => {
-  const docRef = doc(db, 'cards', cardId);
-  const docSnap = await getDoc(docRef);
-
-  if (docSnap.exists()) {
-    return { id: docSnap.id, ...docSnap.data() } as Card;
-  } else {
-    return null;
-  }
-};

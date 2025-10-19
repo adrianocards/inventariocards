@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { CardForm } from '@/components/CardForm';
-import { getCard, updateCard } from '@/lib/firebase/cards';
-import type { Card, CardData } from '@/lib/types';
+import { updateCard } from '@/lib/firebase/cards';
+import type { CardData } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useCard } from '@/lib/hooks/use-card';
 
 export default function EditCardPage() {
   const router = useRouter();
@@ -17,25 +18,8 @@ export default function EditCardPage() {
   const { toast } = useToast();
   const cardId = params.id as string;
 
-  const [card, setCard] = useState<Card | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { card, loading, error } = useCard(cardId);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (cardId) {
-      getCard(cardId)
-        .then((cardData) => {
-          if (cardData) {
-            setCard(cardData);
-          } else {
-            setError('Card não encontrado.');
-          }
-        })
-        .catch(() => setError('Falha ao carregar o card para edição.'))
-        .finally(() => setLoading(false));
-    }
-  }, [cardId]);
 
   const handleSubmit = async (data: CardData, imageFile: File | null) => {
     if (!cardId) return;

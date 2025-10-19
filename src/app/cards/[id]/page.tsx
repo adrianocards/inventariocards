@@ -1,20 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getCard, deleteCard } from '@/lib/firebase/cards';
+import { deleteCard } from '@/lib/firebase/cards';
 import { useToast } from '@/hooks/use-toast';
-import type { Card } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Edit, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
 import { DeleteCardDialog } from '@/components/DeleteCardDialog';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useCard } from '@/lib/hooks/use-card';
 
 export default function CardDetailPage() {
   const router = useRouter();
@@ -22,9 +21,7 @@ export default function CardDetailPage() {
   const { toast } = useToast();
   const cardId = params.id as string;
 
-  const [card, setCard] = useState<Card | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { card, loading, error } = useCard(cardId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   
   const [placeholderImage, setPlaceholderImage] = useState<string | undefined>();
@@ -35,21 +32,6 @@ export default function CardDetailPage() {
       setPlaceholderImage(cardPlaceholder.imageUrl);
     }
   }, []);
-
-  useEffect(() => {
-    if (cardId) {
-      getCard(cardId)
-        .then((cardData) => {
-          if (cardData) {
-            setCard(cardData);
-          } else {
-            setError('Card não encontrado.');
-          }
-        })
-        .catch(() => setError('Falha ao carregar o card.'))
-        .finally(() => setLoading(false));
-    }
-  }, [cardId]);
 
   const handleDelete = async () => {
     if (cardId) {
@@ -132,7 +114,7 @@ export default function CardDetailPage() {
           <div className="md:col-span-3">
             <h1 className="font-headline text-4xl font-bold mb-2">{card.name}</h1>
             <div className="mb-6">
-                <p className="text-xl text-muted-foreground">{card.rarity}</p>
+              <p className="text-xl text-muted-foreground">{card.rarity}</p>
             </div>
 
             {card.notes && (
