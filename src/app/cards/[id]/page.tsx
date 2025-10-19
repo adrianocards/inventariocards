@@ -63,8 +63,6 @@ export default function CardDetailPage() {
             <div className="space-y-3">
               <Skeleton className="h-6 w-full" />
               <Skeleton className="h-6 w-2/3" />
-              <Skeleton className="h-6 w-full" />
-              <Skeleton className="h-6 w-1/2" />
             </div>
             <Skeleton className="h-20 w-full" />
           </div>
