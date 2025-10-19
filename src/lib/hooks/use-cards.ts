@@ -11,7 +11,6 @@ export function useCards() {
   const fetchCards = useCallback(async () => {
     if (typeof window === 'undefined') return;
     try {
-      setLoading(true);
       const db = await getDb();
       const allCards = await db.getAll('cards');
       const sortedCards = allCards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -19,9 +18,13 @@ export function useCards() {
     } catch (error) {
       console.error("Error fetching cards from IndexedDB: ", error);
     } finally {
-      setLoading(false);
+      // Only set loading to false on the initial fetch.
+      // Subsequent fetches will update the data in the background.
+      if (loading) {
+        setLoading(false);
+      }
     }
-  }, []);
+  }, [loading]); // Add loading as a dependency to control the finally block
 
   useEffect(() => {
     fetchCards();
