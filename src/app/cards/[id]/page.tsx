@@ -10,7 +10,7 @@ import type { Card } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Edit, Trash2, Calendar, Tag, Box, Star, DollarSign, BookOpen, Hash } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
 import { DeleteCardDialog } from '@/components/DeleteCardDialog';
@@ -67,19 +67,6 @@ export default function CardDetailPage() {
           variant: 'destructive',
         });
       }
-    }
-  };
-
-  const conditionVariant = (condition: string) => {
-    switch (condition) {
-      case 'bom':
-        return 'default';
-      case 'médio':
-        return 'secondary';
-      case 'ruim':
-        return 'destructive';
-      default:
-        return 'outline';
     }
   };
 
@@ -146,20 +133,8 @@ export default function CardDetailPage() {
             <h1 className="font-headline text-4xl font-bold mb-2">{card.name}</h1>
             <p className="text-xl text-muted-foreground mb-6">{card.rarity}</p>
 
-            <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
-                <div className="flex items-center gap-2"><Box className="h-4 w-4 text-primary" /><span className="font-semibold">Edição:</span> {card.edition}</div>
-                <div className="flex items-center gap-2"><Hash className="h-4 w-4 text-primary" /><span className="font-semibold">Quantidade:</span> {card.quantity}</div>
-                <div className="flex items-center gap-2"><Calendar className="h-4 w-4 text-primary" /><span className="font-semibold">Ano:</span> {card.year}</div>
-                <div className="flex items-center gap-2"><DollarSign className="h-4 w-4 text-primary" /><span className="font-semibold">Valor:</span> R$ {card.marketValue.toFixed(2)}</div>
-                <div className="flex items-center gap-2 col-span-2">
-                    <Star className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">Condição:</span> 
-                    <Badge variant={conditionVariant(card.condition)}>{card.condition}</Badge>
-                </div>
-            </div>
-
             {card.notes && (
-              <div className="bg-muted/50 p-4 rounded-lg">
+              <div className="bg-muted/50 p-4 rounded-lg mt-6">
                 <h3 className="font-semibold font-headline mb-2">Descrição Adicional</h3>
                 <p className="text-muted-foreground whitespace-pre-wrap">{card.notes}</p>
               </div>
