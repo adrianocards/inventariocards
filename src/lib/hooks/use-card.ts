@@ -46,9 +46,11 @@ export function useCard(cardId: string) {
         const handleCardsChanged = (event: Event) => {
             const customEvent = event as CustomEvent;
             const detail = customEvent.detail;
-            const changedCardId = detail && typeof detail === 'object' ? detail.cardId : detail;
-
-            if (changedCardId === parseInt(cardId, 10)) {
+            const changedCardId = detail && typeof detail === 'object' ? detail.cardId : undefined;
+            
+            // If a specific cardId is passed, only refetch if it matches.
+            // If no cardId is passed (e.g. from add/delete), refetch to be safe.
+            if (!changedCardId || changedCardId === parseInt(cardId, 10)) {
                 fetchCard();
             }
         };

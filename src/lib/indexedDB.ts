@@ -19,6 +19,8 @@ let dbPromise: Promise<IDBPDatabase<CardKeeperDB>> | null = null;
 
 const getDb = () => {
   if (typeof window === 'undefined') {
+     // This will be caught by the calling function which should be client-side.
+     // We return a rejected promise to make it clear this cannot be used on the server.
      return Promise.reject(new Error('IndexedDB can only be used in the browser.'));
   }
   if (!dbPromise) {
