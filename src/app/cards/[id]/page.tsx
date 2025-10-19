@@ -131,7 +131,9 @@ export default function CardDetailPage() {
 
           <div className="md:col-span-3">
             <h1 className="font-headline text-4xl font-bold mb-2">{card.name}</h1>
-            <p className="text-xl text-muted-foreground mb-6">{card.rarity}</p>
+            <div className="mb-6">
+                <p className="text-xl text-muted-foreground">{card.rarity}</p>
+            </div>
 
             {card.notes && (
               <div className="bg-muted/50 p-4 rounded-lg mt-6">
