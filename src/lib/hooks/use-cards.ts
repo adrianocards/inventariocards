@@ -1,34 +1,39 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+
+import { useState, useEffect, useCallback } from 'react';
+import { dbPromise } from '@/lib/indexedDB';
 import type { Card } from '@/lib/types';
 
 export function useCards() {
-    const [cards, setCards] = useState<Card[]>([]);
-    const [loading, setLoading] = useState(true);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        try {
-            const q = query(collection(db, 'cards'), orderBy('createdAt', 'desc'));
-            const unsubscribe = onSnapshot(q, (querySnapshot) => {
-                const cardsData: Card[] = [];
-                querySnapshot.forEach((doc) => {
-                    cardsData.push({ id: doc.id, ...doc.data() } as Card);
-                });
-                setCards(cardsData);
-                setLoading(false);
-            }, (error) => {
-                console.error("Error fetching cards: ", error);
-                setLoading(false);
-            });
+  const fetchCards = useCallback(async () => {
+    try {
+      setLoading(true);
+      const db = await dbPromise;
+      const allCards = await db.getAll('cards');
+      // IndexedDB doesn't sort, so we sort here
+      setCards(allCards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+    } catch (error) {
+      console.error("Error fetching cards from IndexedDB: ", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-            return () => unsubscribe();
-        } catch (error) {
-            console.error("Could not connect to Firebase. Please check your configuration.", error);
-            setLoading(false);
-        }
-    }, []);
+  useEffect(() => {
+    fetchCards();
+    
+    // Listen for custom event to refetch cards when data changes
+    const handleCardsChanged = () => fetchCards();
+    window.addEventListener('cards-changed', handleCardsChanged);
 
-    return { cards, loading };
+    return () => {
+      window.removeEventListener('cards-changed', handleCardsChanged);
+    };
+
+  }, [fetchCards]);
+
+  return { cards, loading };
 }

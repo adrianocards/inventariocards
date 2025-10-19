@@ -17,15 +17,16 @@ export default function EditCardPage() {
   const params = useParams();
   const { toast } = useToast();
   const cardId = params.id as string;
+  const numericCardId = parseInt(cardId, 10);
 
   const { card, loading, error } = useCard(cardId);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (data: CardData, imageFile: File | null) => {
-    if (!cardId) return;
+    if (isNaN(numericCardId)) return;
     setIsSubmitting(true);
     try {
-      await updateCard(cardId, data, imageFile);
+      await updateCard(numericCardId, data, imageFile);
       toast({
         title: 'Sucesso!',
         description: 'As informações do card foram atualizadas.',

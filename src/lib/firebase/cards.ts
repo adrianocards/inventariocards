@@ -1,29 +1,26 @@
 import {
-  collection,
-  addDoc,
-  doc,
-  updateDoc,
-  deleteDoc,
-  serverTimestamp,
-} from 'firebase/firestore';
-import {
   ref,
   uploadBytes,
   getDownloadURL,
   deleteObject,
 } from 'firebase/storage';
-import { db, storage } from '@/lib/firebase';
-import type { CardData } from '@/lib/types';
+import { storage } from '@/lib/firebase';
+import { dbPromise } from '@/lib/indexedDB';
+import type { CardData, Card } from '@/lib/types';
 
-// --- Helper Functions ---
-
-const startImageUpload = (
+const uploadImage = async (
   imageFile: File,
-  imagePath: string
-): Promise<string> => {
-  const storageRef = ref(storage, imagePath);
-  return uploadBytes(storageRef, imageFile).then(() => getDownloadURL(storageRef));
+  cardName: string
+): Promise<{ imageUrl: string, imagePath: string }> => {
+    const timestamp = new Date().getTime();
+    const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
+    const imagePath = `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
+    const storageRef = ref(storage, imagePath);
+    await uploadBytes(storageRef, imageFile);
+    const imageUrl = await getDownloadURL(storageRef);
+    return { imageUrl, imagePath };
 };
+
 
 const deleteImage = async (imagePath: string): Promise<void> => {
   if (!imagePath) return;
@@ -40,10 +37,8 @@ const deleteImage = async (imagePath: string): Promise<void> => {
   }
 };
 
-const getImagePath = (cardName: string, imageFile: File) => {
-    const timestamp = new Date().getTime();
-    const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
-    return `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
+const notifyChanges = (cardId?: number) => {
+    window.dispatchEvent(new CustomEvent('cards-changed', { detail: cardId }));
 }
 
 // --- CRUD Functions ---
@@ -51,68 +46,70 @@ const getImagePath = (cardName: string, imageFile: File) => {
 export const addCard = async (
   cardData: CardData,
   imageFile: File | null
-): Promise<string> => {
-  const dataToSave: CardData & { createdAt: any } = {
-    ...cardData,
-    createdAt: serverTimestamp(),
-  };
+): Promise<number> => {
 
   if (imageFile) {
-    const imagePath = getImagePath(cardData.name, imageFile);
-    dataToSave.imagePath = imagePath;
-    dataToSave.imageUrl = ''; // Placeholder, will be updated
-
-    // Start upload in background
-    startImageUpload(imageFile, imagePath).then(imageUrl => {
-        const cardRef = doc(db, 'cards', docRef.id);
-        updateDoc(cardRef, { imageUrl });
-    });
+    // First upload the image to get the URL
+    const { imageUrl, imagePath } = await uploadImage(imageFile, cardData.name);
+    cardData.imageUrl = imageUrl;
+    cardData.imagePath = imagePath;
   }
 
-  const docRef = await addDoc(collection(db, 'cards'), dataToSave);
-  return docRef.id;
+  const dataToSave: CardData = {
+    ...cardData,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+
+  const db = await dbPromise;
+  const id = await db.add('cards', dataToSave);
+  notifyChanges();
+  return id;
 };
 
 export const updateCard = async (
-  cardId: string,
+  cardId: number,
   cardData: CardData,
   newImageFile: File | null
 ): Promise<void> => {
-  const cardRef = doc(db, 'cards', cardId);
-  const updateData: Partial<CardData & { updatedAt: any }> = { 
-      ...cardData,
-      updatedAt: serverTimestamp()
-  };
+    const db = await dbPromise;
+    const existingCard = await db.get('cards', cardId);
+    
+    if (!existingCard) throw new Error("Card not found");
+
+    const updateData: Card = {
+        ...existingCard,
+        ...cardData,
+        id: cardId,
+        updatedAt: Date.now(),
+    };
 
   // Case 1: New image is uploaded
   if (newImageFile) {
-    if (cardData.imagePath) {
-      await deleteImage(cardData.imagePath);
+    // Delete old image if it exists
+    if (existingCard.imagePath) {
+      await deleteImage(existingCard.imagePath);
     }
-    const newImagePath = getImagePath(cardData.name, newImageFile);
-    updateData.imagePath = newImagePath;
-    updateData.imageUrl = ''; // Placeholder
-
-    // Start upload in background and update doc later
-    startImageUpload(newImageFile, newImagePath).then(imageUrl => {
-        updateDoc(cardRef, { imageUrl });
-    });
+    // Upload new image
+    const { imageUrl, imagePath } = await uploadImage(newImageFile, cardData.name);
+    updateData.imageUrl = imageUrl;
+    updateData.imagePath = imagePath;
   }
   // Case 2: Image is removed
-  else if (!cardData.imageUrl && cardData.imagePath) {
-     await deleteImage(cardData.imagePath);
+  else if (!cardData.imageUrl && existingCard.imagePath) {
+     await deleteImage(existingCard.imagePath);
      updateData.imageUrl = undefined;
      updateData.imagePath = undefined;
   }
-  // Case 3: Image remains unchanged, handled by spreading cardData
 
-  await updateDoc(cardRef, updateData);
+  await db.put('cards', updateData);
+  notifyChanges(cardId);
 };
 
 
-export const deleteCard = async (cardId: string): Promise<void> => {
-  const cardRef = doc(db, 'cards', cardId);
-  const cardData = (await doc(db, 'cards', cardId).get()).data() as CardData | undefined;
+export const deleteCard = async (cardId: number): Promise<void> => {
+  const db = await dbPromise;
+  const cardData = await db.get('cards', cardId);
 
   if (!cardData) {
     throw new Error('Card not found');
@@ -122,5 +119,6 @@ export const deleteCard = async (cardId: string): Promise<void> => {
     await deleteImage(cardData.imagePath);
   }
 
-  await deleteDoc(cardRef);
+  await db.delete('cards', cardId);
+  notifyChanges();
 };

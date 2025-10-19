@@ -1,5 +1,4 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 // =================================================================================
@@ -29,7 +28,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const db = getFirestore(app);
 const storage = getStorage(app);
 
-export { app, db, storage };
+// NOTE: Firestore (db) is no longer exported as cards are stored in IndexedDB.
+export { app, storage };

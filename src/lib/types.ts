@@ -6,10 +6,10 @@ export type CardData = {
   notes: string;
   imageUrl?: string;
   imagePath?: string;
-  createdAt?: any;
-  updatedAt?: any;
+  createdAt?: number;
+  updatedAt?: number;
 };
 
 export type Card = CardData & {
-  id: string;
+  id: number;
 };

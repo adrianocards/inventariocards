@@ -20,6 +20,7 @@ export default function CardDetailPage() {
   const params = useParams();
   const { toast } = useToast();
   const cardId = params.id as string;
+  const numericCardId = parseInt(cardId, 10);
 
   const { card, loading, error } = useCard(cardId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -34,9 +35,9 @@ export default function CardDetailPage() {
   }, []);
 
   const handleDelete = async () => {
-    if (cardId) {
+    if (!isNaN(numericCardId)) {
       try {
-        await deleteCard(cardId);
+        await deleteCard(numericCardId);
         toast({
           title: 'Sucesso!',
           description: 'O card foi excluído do seu inventário.',
