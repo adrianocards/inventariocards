@@ -32,11 +32,11 @@ const formSchema = z.object({
   name: z.string().min(2, {
     message: 'O nome deve ter pelo menos 2 caracteres.',
   }),
-  type: z.string().min(2, {
-    message: 'O tipo deve ter pelo menos 2 caracteres.',
+  rarity: z.string().min(2, {
+    message: 'A raridade deve ter pelo menos 2 caracteres.',
   }),
   edition: z.string().min(1, { message: 'A edição é obrigatória.' }),
-  collection: z.string().min(2, { message: 'A coleção é obrigatória.' }),
+  quantity: z.coerce.number().int().min(0, { message: 'A quantidade não pode ser negativa.' }),
   condition: z.enum(['bom', 'médio', 'ruim'], {
     required_error: 'Selecione a condição do card.',
   }),
@@ -59,9 +59,9 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: initialData?.name || '',
-      type: initialData?.type || '',
+      rarity: initialData?.rarity || '',
       edition: initialData?.edition || '',
-      collection: initialData?.collection || '',
+      quantity: initialData?.quantity || 1,
       condition: initialData?.condition || undefined,
       year: initialData?.year || new Date().getFullYear(),
       marketValue: initialData?.marketValue || 0,
@@ -149,12 +149,12 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <FormField
             control={form.control}
-            name="type"
+            name="rarity"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Tipo</FormLabel>
+                <FormLabel>Raridade</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ex: Monstro" {...field} />
+                  <Input placeholder="Ex: Rara, Super Rara" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -176,12 +176,12 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
         </div>
         <FormField
           control={form.control}
-          name="collection"
+          name="quantity"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Coleção</FormLabel>
+              <FormLabel>Quantidade</FormLabel>
               <FormControl>
-                <Input placeholder="Ex: Lenda do Dragão Branco de Olhos Azuis" {...field} />
+                <Input type="number" placeholder="Ex: 1" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

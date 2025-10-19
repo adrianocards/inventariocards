@@ -2,9 +2,9 @@ export type CardCondition = 'bom' | 'médio' | 'ruim';
 
 export type CardData = {
   name: string;
-  type: string;
+  rarity: string;
   edition: string;
-  collection: string;
+  quantity: number;
   condition: CardCondition;
   year: number;
   marketValue: number;

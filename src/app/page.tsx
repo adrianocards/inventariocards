@@ -37,9 +37,8 @@ export default function Home() {
     return cards.filter(
       (card) =>
         card.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        card.type.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        card.edition.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        card.collection.toLowerCase().includes(searchTerm.toLowerCase())
+        card.rarity.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        card.edition.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [cards, searchTerm]);
 
@@ -50,7 +49,7 @@ export default function Home() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Buscar por nome, tipo, edição..."
+            placeholder="Buscar por nome, raridade, edição..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -103,7 +102,7 @@ export default function Home() {
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-between items-center text-sm text-muted-foreground">
-                  <p>{card.type}</p>
+                  <p>{card.rarity}</p>
                   <p>{card.edition}</p>
                 </CardFooter>
               </Card>
