@@ -1,3 +1,5 @@
+'use client';
+
 import {
   ref,
   uploadBytes,
@@ -5,22 +7,21 @@ import {
   deleteObject,
 } from 'firebase/storage';
 import { storage } from '@/lib/firebase';
-import { dbPromise } from '@/lib/indexedDB';
+import { getDb } from '@/lib/indexedDB';
 import type { CardData, Card } from '@/lib/types';
 
 const uploadImage = async (
   imageFile: File,
   cardName: string
-): Promise<{ imageUrl: string, imagePath: string }> => {
-    const timestamp = new Date().getTime();
-    const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
-    const imagePath = `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
-    const storageRef = ref(storage, imagePath);
-    await uploadBytes(storageRef, imageFile);
-    const imageUrl = await getDownloadURL(storageRef);
-    return { imageUrl, imagePath };
+): Promise<{ imageUrl: string; imagePath: string }> => {
+  const timestamp = new Date().getTime();
+  const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
+  const imagePath = `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
+  const storageRef = ref(storage, imagePath);
+  await uploadBytes(storageRef, imageFile);
+  const imageUrl = await getDownloadURL(storageRef);
+  return { imageUrl, imagePath };
 };
-
 
 const deleteImage = async (imagePath: string): Promise<void> => {
   if (!imagePath) return;
@@ -38,8 +39,12 @@ const deleteImage = async (imagePath: string): Promise<void> => {
 };
 
 const notifyChanges = (cardId?: number) => {
-    window.dispatchEvent(new CustomEvent('cards-changed', { detail: cardId }));
-}
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('cards-changed', { detail: { cardId } })
+    );
+  }
+};
 
 // --- CRUD Functions ---
 
@@ -47,21 +52,21 @@ export const addCard = async (
   cardData: CardData,
   imageFile: File | null
 ): Promise<number> => {
-
-  if (imageFile) {
-    // First upload the image to get the URL
-    const { imageUrl, imagePath } = await uploadImage(imageFile, cardData.name);
-    cardData.imageUrl = imageUrl;
-    cardData.imagePath = imagePath;
-  }
-
+  const db = await getDb();
   const dataToSave: CardData = {
     ...cardData,
+    imageUrl: cardData.imageUrl || undefined,
+    imagePath: cardData.imagePath || undefined,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
 
-  const db = await dbPromise;
+  if (imageFile) {
+    const { imageUrl, imagePath } = await uploadImage(imageFile, cardData.name);
+    dataToSave.imageUrl = imageUrl;
+    dataToSave.imagePath = imagePath;
+  }
+  
   const id = await db.add('cards', dataToSave);
   notifyChanges();
   return id;
@@ -72,17 +77,19 @@ export const updateCard = async (
   cardData: CardData,
   newImageFile: File | null
 ): Promise<void> => {
-    const db = await dbPromise;
-    const existingCard = await db.get('cards', cardId);
-    
-    if (!existingCard) throw new Error("Card not found");
+  const db = await getDb();
+  const existingCard = await db.get('cards', cardId);
 
-    const updateData: Card = {
-        ...existingCard,
-        ...cardData,
-        id: cardId,
-        updatedAt: Date.now(),
-    };
+  if (!existingCard) throw new Error('Card not found');
+
+  const updateData: Card = {
+    ...existingCard,
+    ...cardData,
+    id: cardId,
+    updatedAt: Date.now(),
+  };
+  
+  const isRemovingImage = !cardData.imageUrl && existingCard.imageUrl;
 
   // Case 1: New image is uploaded
   if (newImageFile) {
@@ -91,30 +98,32 @@ export const updateCard = async (
       await deleteImage(existingCard.imagePath);
     }
     // Upload new image
-    const { imageUrl, imagePath } = await uploadImage(newImageFile, cardData.name);
+    const { imageUrl, imagePath } = await uploadImage(
+      newImageFile,
+      cardData.name
+    );
     updateData.imageUrl = imageUrl;
     updateData.imagePath = imagePath;
   }
   // Case 2: Image is removed
-  else if (!cardData.imageUrl && existingCard.imagePath) {
-     await deleteImage(existingCard.imagePath);
-     updateData.imageUrl = undefined;
-     updateData.imagePath = undefined;
+  else if (isRemovingImage) {
+    await deleteImage(existingCard.imagePath as string);
+    updateData.imageUrl = undefined;
+    updateData.imagePath = undefined;
   }
 
   await db.put('cards', updateData);
   notifyChanges(cardId);
 };
 
-
 export const deleteCard = async (cardId: number): Promise<void> => {
-  const db = await dbPromise;
+  const db = await getDb();
   const cardData = await db.get('cards', cardId);
 
   if (!cardData) {
     throw new Error('Card not found');
   }
-  
+
   if (cardData.imagePath) {
     await deleteImage(cardData.imagePath);
   }

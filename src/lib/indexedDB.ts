@@ -1,4 +1,6 @@
-import { openDB, type DBSchema } from 'idb';
+'use client';
+
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Card } from './types';
 
 const DB_NAME = 'CardKeeperDB';
@@ -13,14 +15,27 @@ interface CardKeeperDB extends DBSchema {
   };
 }
 
-export const dbPromise = openDB<CardKeeperDB>(DB_NAME, DB_VERSION, {
-  upgrade(db) {
-    if (!db.objectStoreNames.contains(STORE_NAME)) {
-      const store = db.createObjectStore(STORE_NAME, {
-        keyPath: 'id',
-        autoIncrement: true,
-      });
-      store.createIndex('name', 'name');
-    }
-  },
-});
+let dbPromise: Promise<IDBPDatabase<CardKeeperDB>> | null = null;
+
+const getDb = () => {
+  if (typeof window === 'undefined') {
+     return Promise.reject(new Error('IndexedDB can only be used in the browser.'));
+  }
+  if (!dbPromise) {
+    dbPromise = openDB<CardKeeperDB>(DB_NAME, DB_VERSION, {
+      upgrade(db) {
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          const store = db.createObjectStore(STORE_NAME, {
+            keyPath: 'id',
+            autoIncrement: true,
+          });
+          store.createIndex('name', 'name');
+        }
+      },
+    });
+  }
+  return dbPromise;
+};
+
+
+export { getDb };
