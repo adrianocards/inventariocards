@@ -1,5 +1,3 @@
-export type CardCondition = 'bom' | 'médio' | 'ruim';
-
 export type CardData = {
   name: string;
   rarity: string;
@@ -8,6 +6,8 @@ export type CardData = {
   notes: string;
   imageUrl?: string;
   imagePath?: string;
+  createdAt?: any;
+  updatedAt?: any;
 };
 
 export type Card = CardData & {

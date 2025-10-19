@@ -1,13 +1,10 @@
 import {
   collection,
   addDoc,
-  getDocs,
-  getDoc,
   doc,
   updateDoc,
   deleteDoc,
-  query,
-  where,
+  serverTimestamp,
 } from 'firebase/firestore';
 import {
   ref,
@@ -16,23 +13,16 @@ import {
   deleteObject,
 } from 'firebase/storage';
 import { db, storage } from '@/lib/firebase';
-import type { CardData, Card } from '@/lib/types';
+import type { CardData } from '@/lib/types';
 
 // --- Helper Functions ---
 
-const uploadImage = async (
+const startImageUpload = (
   imageFile: File,
-  cardName: string
-): Promise<{ imageUrl: string; imagePath: string }> => {
-  const timestamp = new Date().getTime();
-  const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
-  const imagePath = `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
+  imagePath: string
+): Promise<string> => {
   const storageRef = ref(storage, imagePath);
-
-  await uploadBytes(storageRef, imageFile);
-  const imageUrl = await getDownloadURL(storageRef);
-
-  return { imageUrl, imagePath };
+  return uploadBytes(storageRef, imageFile).then(() => getDownloadURL(storageRef));
 };
 
 const deleteImage = async (imagePath: string): Promise<void> => {
@@ -50,6 +40,11 @@ const deleteImage = async (imagePath: string): Promise<void> => {
   }
 };
 
+const getImagePath = (cardName: string, imageFile: File) => {
+    const timestamp = new Date().getTime();
+    const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
+    return `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
+}
 
 // --- CRUD Functions ---
 
@@ -57,17 +52,24 @@ export const addCard = async (
   cardData: CardData,
   imageFile: File | null
 ): Promise<string> => {
-  let imageInfo: { imageUrl?: string; imagePath?: string } = {};
+  const dataToSave: CardData & { createdAt: any } = {
+    ...cardData,
+    createdAt: serverTimestamp(),
+  };
 
   if (imageFile) {
-    const { imageUrl, imagePath } = await uploadImage(imageFile, cardData.name);
-    imageInfo = { imageUrl, imagePath };
+    const imagePath = getImagePath(cardData.name, imageFile);
+    dataToSave.imagePath = imagePath;
+    dataToSave.imageUrl = ''; // Placeholder, will be updated
+
+    // Start upload in background
+    startImageUpload(imageFile, imagePath).then(imageUrl => {
+        const cardRef = doc(db, 'cards', docRef.id);
+        updateDoc(cardRef, { imageUrl });
+    });
   }
 
-  const docRef = await addDoc(collection(db, 'cards'), {
-    ...cardData,
-    ...imageInfo,
-  });
+  const docRef = await addDoc(collection(db, 'cards'), dataToSave);
   return docRef.id;
 };
 
@@ -77,20 +79,26 @@ export const updateCard = async (
   newImageFile: File | null
 ): Promise<void> => {
   const cardRef = doc(db, 'cards', cardId);
-  const updateData: Partial<CardData> = { ...cardData };
+  const updateData: Partial<CardData & { updatedAt: any }> = { 
+      ...cardData,
+      updatedAt: serverTimestamp()
+  };
 
   // Case 1: New image is uploaded
   if (newImageFile) {
-    // Delete the old image if it exists
     if (cardData.imagePath) {
       await deleteImage(cardData.imagePath);
     }
-    // Upload the new image
-    const { imageUrl, imagePath } = await uploadImage(newImageFile, cardData.name);
-    updateData.imageUrl = imageUrl;
-    updateData.imagePath = imagePath;
+    const newImagePath = getImagePath(cardData.name, newImageFile);
+    updateData.imagePath = newImagePath;
+    updateData.imageUrl = ''; // Placeholder
+
+    // Start upload in background and update doc later
+    startImageUpload(newImageFile, newImagePath).then(imageUrl => {
+        updateDoc(cardRef, { imageUrl });
+    });
   }
-  // Case 2: Image is removed (imagePreview is null/undefined but there was an imagePath)
+  // Case 2: Image is removed
   else if (!cardData.imageUrl && cardData.imagePath) {
      await deleteImage(cardData.imagePath);
      updateData.imageUrl = undefined;
@@ -104,19 +112,15 @@ export const updateCard = async (
 
 export const deleteCard = async (cardId: string): Promise<void> => {
   const cardRef = doc(db, 'cards', cardId);
-  const cardSnap = await getDoc(cardRef);
+  const cardData = (await doc(db, 'cards', cardId).get()).data() as CardData | undefined;
 
-  if (!cardSnap.exists()) {
+  if (!cardData) {
     throw new Error('Card not found');
   }
-
-  const card = cardSnap.data() as CardData;
-
-  // Delete the associated image from storage if it exists
-  if (card.imagePath) {
-    await deleteImage(card.imagePath);
+  
+  if (cardData.imagePath) {
+    await deleteImage(cardData.imagePath);
   }
 
-  // Delete the document from Firestore
   await deleteDoc(cardRef);
 };

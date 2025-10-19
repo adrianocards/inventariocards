@@ -10,7 +10,7 @@ export function useCards() {
 
     useEffect(() => {
         try {
-            const q = query(collection(db, 'cards'), orderBy('name', 'asc'));
+            const q = query(collection(db, 'cards'), orderBy('createdAt', 'desc'));
             const unsubscribe = onSnapshot(q, (querySnapshot) => {
                 const cardsData: Card[] = [];
                 querySnapshot.forEach((doc) => {
