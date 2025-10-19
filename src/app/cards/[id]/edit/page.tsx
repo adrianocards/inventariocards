@@ -29,9 +29,9 @@ export default function EditCardPage() {
       await updateCard(numericCardId, data, imageFile);
       toast({
         title: 'Sucesso!',
-        description: 'As informações do card foram atualizadas.',
+        description: 'Card atualizado. Voltando para o inventário.',
       });
-      router.push(`/cards/${cardId}`);
+      router.push('/');
     } catch (error) {
       console.error(error);
       toast({
