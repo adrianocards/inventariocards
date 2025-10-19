@@ -14,16 +14,9 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import type { Card, CardData } from '@/lib/types';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { Camera, Loader2, Trash2 } from 'lucide-react';
 import { Card as UICard, CardContent } from './ui/card';
@@ -37,11 +30,6 @@ const formSchema = z.object({
   }),
   edition: z.string().min(1, { message: 'A edição é obrigatória.' }),
   quantity: z.coerce.number().int().min(0, { message: 'A quantidade não pode ser negativa.' }),
-  condition: z.enum(['bom', 'médio', 'ruim'], {
-    required_error: 'Selecione a condição do card.',
-  }),
-  year: z.coerce.number().int().min(1990, { message: 'O ano deve ser após 1990.' }).max(new Date().getFullYear() + 1, { message: 'O ano não pode ser no futuro.' }),
-  marketValue: z.coerce.number().min(0, { message: 'O valor não pode ser negativo.' }),
   notes: z.string().max(500, { message: 'A descrição não pode ter mais de 500 caracteres.' }).optional(),
 });
 
@@ -62,9 +50,6 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
       rarity: initialData?.rarity || '',
       edition: initialData?.edition || '',
       quantity: initialData?.quantity || 1,
-      condition: initialData?.condition || undefined,
-      year: initialData?.year || new Date().getFullYear(),
-      marketValue: initialData?.marketValue || 0,
       notes: initialData?.notes || '',
     },
   });
@@ -187,57 +172,6 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
             </FormItem>
           )}
         />
-        <h2 className="text-xl font-headline border-b pb-2">Detalhes do Card</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <FormField
-              control={form.control}
-              name="condition"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Estado do Card</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione a condição" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="bom">Bom</SelectItem>
-                      <SelectItem value="médio">Médio</SelectItem>
-                      <SelectItem value="ruim">Ruim</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="year"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Ano de Criação</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="Ex: 1999" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="marketValue"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Valor Médio (R$)</FormLabel>
-                  <FormControl>
-                    <Input type="number" step="0.01" placeholder="Ex: 50.00" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-        </div>
         <FormField
           control={form.control}
           name="notes"

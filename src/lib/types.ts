@@ -5,9 +5,6 @@ export type CardData = {
   rarity: string;
   edition: string;
   quantity: number;
-  condition: CardCondition;
-  year: number;
-  marketValue: number;
   notes: string;
   imageUrl?: string;
   imagePath?: string;
