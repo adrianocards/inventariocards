@@ -10,18 +10,38 @@ import { storage } from '@/lib/firebase';
 import { getDb } from '@/lib/indexedDB';
 import type { CardData, Card } from '@/lib/types';
 
-const uploadImage = async (
+// This function now starts the upload but doesn't wait for it.
+// It takes a callback to update the DB once the upload is complete.
+const startImageUpload = (
   imageFile: File,
-  cardName: string
-): Promise<{ imageUrl: string; imagePath: string }> => {
+  cardName: string,
+  cardId: number
+): void => {
   const timestamp = new Date().getTime();
   const sanitizedCardName = cardName.replace(/\s+/g, '_').toLowerCase();
   const imagePath = `cards/${sanitizedCardName}_${timestamp}_${imageFile.name}`;
   const storageRef = ref(storage, imagePath);
-  await uploadBytes(storageRef, imageFile);
-  const imageUrl = await getDownloadURL(storageRef);
-  return { imageUrl, imagePath };
+
+  // Perform the upload
+  uploadBytes(storageRef, imageFile)
+    .then(snapshot => getDownloadURL(snapshot.ref))
+    .then(async imageUrl => {
+      // Once uploaded, update the specific card in IndexedDB with the URL
+      const db = await getDb();
+      const cardToUpdate = await db.get('cards', cardId);
+      if (cardToUpdate) {
+        cardToUpdate.imageUrl = imageUrl;
+        cardToUpdate.imagePath = imagePath;
+        await db.put('cards', cardToUpdate);
+        notifyChanges(cardId); // Notify UI to re-render with the new image
+      }
+    })
+    .catch(error => {
+      console.error('Error during image upload or DB update:', error);
+      // Optional: Handle upload error, e.g., show a toast
+    });
 };
+
 
 const deleteImage = async (imagePath: string): Promise<void> => {
   if (!imagePath) return;
@@ -61,13 +81,14 @@ export const addCard = async (
     updatedAt: Date.now(),
   };
 
-  if (imageFile) {
-    const { imageUrl, imagePath } = await uploadImage(imageFile, cardData.name);
-    dataToSave.imageUrl = imageUrl;
-    dataToSave.imagePath = imagePath;
-  }
-  
+  // Save text data to IndexedDB immediately
   const id = await db.add('cards', dataToSave);
+
+  // If there's an image, start the upload in the background
+  if (imageFile) {
+    startImageUpload(imageFile, cardData.name, id);
+  }
+
   notifyChanges();
   return id;
 };
@@ -88,8 +109,8 @@ export const updateCard = async (
     id: cardId,
     updatedAt: Date.now(),
   };
-  
-  const isRemovingImage = !cardData.imageUrl && existingCard.imageUrl;
+
+  const isRemovingImage = !cardData.imageUrl && existingCard.imagePath;
 
   // Case 1: New image is uploaded
   if (newImageFile) {
@@ -97,22 +118,28 @@ export const updateCard = async (
     if (existingCard.imagePath) {
       await deleteImage(existingCard.imagePath);
     }
-    // Upload new image
-    const { imageUrl, imagePath } = await uploadImage(
-      newImageFile,
-      cardData.name
-    );
-    updateData.imageUrl = imageUrl;
-    updateData.imagePath = imagePath;
+    // Clear local image path while new one uploads
+    updateData.imageUrl = undefined;
+    updateData.imagePath = undefined;
+    
+    // Save text changes immediately
+    await db.put('cards', updateData);
+    
+    // Start upload in background
+    startImageUpload(newImageFile, cardData.name, cardId);
+
   }
-  // Case 2: Image is removed
+  // Case 2: Image is removed (and no new one is added)
   else if (isRemovingImage) {
     await deleteImage(existingCard.imagePath as string);
     updateData.imageUrl = undefined;
     updateData.imagePath = undefined;
+    await db.put('cards', updateData);
+  } else {
+    // Case 3: No image changes, just text data
+    await db.put('cards', updateData);
   }
-
-  await db.put('cards', updateData);
+  
   notifyChanges(cardId);
 };
 
