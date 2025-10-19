@@ -75,16 +75,17 @@ export const addCard = async (
   const db = await getDb();
   const dataToSave: CardData = {
     ...cardData,
+    // Use the provided preview URL immediately for instant UI feedback
     imageUrl: cardData.imageUrl || undefined,
     imagePath: cardData.imagePath || undefined,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
 
-  // Save text data to IndexedDB immediately
+  // Save text data and preview image to IndexedDB immediately
   const id = await db.add('cards', dataToSave);
 
-  // If there's an image, start the upload in the background
+  // If there's an image file, start the real upload in the background
   if (imageFile) {
     startImageUpload(imageFile, cardData.name, id);
   }
@@ -118,11 +119,11 @@ export const updateCard = async (
     if (existingCard.imagePath) {
       await deleteImage(existingCard.imagePath);
     }
-    // Clear local image path while new one uploads
-    updateData.imageUrl = undefined;
+    // Set preview image URL immediately for instant UI feedback
+    updateData.imageUrl = cardData.imageUrl;
     updateData.imagePath = undefined;
     
-    // Save text changes immediately
+    // Save text changes and preview image immediately
     await db.put('cards', updateData);
     
     // Start upload in background

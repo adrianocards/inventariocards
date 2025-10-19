@@ -76,10 +76,14 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
         ...values,
         notes: values.notes || "",
     };
+    
+    // Always pass the current visual state of the image.
+    cardData.imageUrl = imagePreview || undefined;
+
     if(initialData) {
-        cardData.imageUrl = imagePreview || undefined;
         cardData.imagePath = initialData.imagePath;
     }
+    
     onSubmit(cardData, imageFile);
   };
 
