@@ -103,9 +103,12 @@ export default function Home() {
                     />
                   </div>
                 </CardContent>
-                <CardFooter className="flex justify-between items-center text-sm text-muted-foreground">
-                  <p>{card.rarity}</p>
-                  <p>{card.edition}</p>
+                <CardFooter className="flex-col items-start text-sm text-muted-foreground pt-4">
+                  <div className="flex justify-between w-full">
+                    <span>{card.rarity}</span>
+                    <span className="font-bold">x{card.quantity}</span>
+                  </div>
+                  <p className="text-xs">{card.edition}</p>
                 </CardFooter>
               </Card>
             </Link>
