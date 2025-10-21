@@ -1,14 +1,30 @@
-import type { Metadata } from 'next';
+'use client';
+
+import { useEffect } from 'react';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/Header';
-import { LanguageProvider } from '@/contexts/LanguageContext';
+import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 
-export const metadata: Metadata = {
-  title: 'Card Keeper',
-  description: 'Seu inventário de cards de jogos.',
-};
+function AppWithLanguage({ children }: { children: React.ReactNode }) {
+  const { t, language } = useLanguage();
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = t('appName');
+  }, [language, t]);
+
+  return (
+    <>
+      <div className="relative flex min-h-screen w-full flex-col">
+        <Header />
+        <main className="flex-1">{children}</main>
+      </div>
+      <Toaster />
+    </>
+  );
+}
 
 export default function RootLayout({
   children,
@@ -36,13 +52,7 @@ export default function RootLayout({
         )}
       >
         <LanguageProvider>
-          <div className="relative flex min-h-screen w-full flex-col">
-            <Header />
-            <main className="flex-1">
-              {children}
-            </main>
-          </div>
-          <Toaster />
+          <AppWithLanguage>{children}</AppWithLanguage>
         </LanguageProvider>
       </body>
     </html>

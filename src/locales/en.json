@@ -1,4 +1,5 @@
 {
+  "appName": "Card Keeper",
   "addCardTitle": "Add New Card",
   "editCardTitle": "Edit Card",
   "cardNameLabel": "Card Name",
