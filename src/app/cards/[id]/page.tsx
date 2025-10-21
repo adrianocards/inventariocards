@@ -113,9 +113,23 @@ export default function CardDetailPage() {
           </div>
 
           <div className="md:col-span-3">
-            <h1 className="font-headline text-4xl font-bold mb-2">{card.name}</h1>
-            <div className="mb-6">
-              <p className="text-xl text-muted-foreground">{card.rarity}</p>
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-sm font-medium text-muted-foreground">{t('cardNameLabel')}</h2>
+                <p className="font-headline text-4xl font-bold">{card.name}</p>
+              </div>
+               <div>
+                <h2 className="text-sm font-medium text-muted-foreground">{t('rarityLabel')}</h2>
+                <p className="text-xl text-foreground">{card.rarity}</p>
+              </div>
+              <div>
+                <h2 className="text-sm font-medium text-muted-foreground">{t('editionLabel')}</h2>
+                <p className="text-xl text-foreground">{card.edition}</p>
+              </div>
+              <div>
+                <h2 className="text-sm font-medium text-muted-foreground">{t('quantityLabel')}</h2>
+                <p className="text-xl font-bold text-foreground">x{card.quantity}</p>
+              </div>
             </div>
 
             {card.notes && (
