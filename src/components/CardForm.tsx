@@ -20,6 +20,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Camera, Loader2, Trash2 } from 'lucide-react';
 import { Card as UICard, CardContent } from './ui/card';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -42,6 +43,7 @@ type CardFormProps = {
 export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps) {
   const [imagePreview, setImagePreview] = useState<string | null>(initialData?.imageUrl || null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const { t } = useLanguage();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -99,7 +101,7 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
                 ) : (
                   <div className="text-center text-muted-foreground p-4">
                     <Camera className="mx-auto h-10 w-10" />
-                    <p className="mt-2 text-sm">Foto do card</p>
+                    <p className="mt-2 text-sm">{t('cardPhoto')}</p>
                   </div>
                 )}
               </div>
@@ -107,14 +109,14 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
                 <Button type="button" variant="outline" asChild>
                   <label htmlFor="imageUpload" className="cursor-pointer">
                     <Camera className="mr-2 h-4 w-4" />
-                    {imagePreview ? "Trocar foto" : "Tirar foto"}
+                    {imagePreview ? t('changePhotoButton') : t('takePhotoButton')}
                   </label>
                 </Button>
                 <input id="imageUpload" type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                 {imagePreview && (
                   <Button type="button" variant="destructive" size="icon" onClick={removeImage}>
                     <Trash2 className="h-4 w-4" />
-                    <span className="sr-only">Remover foto</span>
+                    <span className="sr-only">{t('removePhotoButton')}</span>
                   </Button>
                 )}
               </div>
@@ -127,9 +129,9 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nome do Card</FormLabel>
+              <FormLabel>{t('cardNameLabel')}</FormLabel>
               <FormControl>
-                <Input placeholder="Ex: Dragão Branco de Olhos Azuis" {...field} />
+                <Input placeholder={t('cardNamePlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -141,9 +143,9 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
             name="rarity"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Raridade</FormLabel>
+                <FormLabel>{t('rarityLabel')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ex: Rara, Super Rara" {...field} />
+                  <Input placeholder={t('rarityPlaceholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -154,9 +156,9 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
             name="edition"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Edição</FormLabel>
+                <FormLabel>{t('editionLabel')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ex: 1ª Edição" {...field} />
+                  <Input placeholder={t('editionPlaceholder')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -168,9 +170,9 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
           name="quantity"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Quantidade</FormLabel>
+              <FormLabel>{t('quantityLabel')}</FormLabel>
               <FormControl>
-                <Input type="number" placeholder="Ex: 1" {...field} />
+                <Input type="number" placeholder={t('quantityPlaceholder')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -181,16 +183,16 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
           name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Descrição Adicional</FormLabel>
+              <FormLabel>{t('additionalNotesLabel')}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Detalhes sobre o card, histórico, etc."
+                  placeholder={t('additionalNotesPlaceholder')}
                   className="resize-none"
                   {...field}
                 />
               </FormControl>
               <FormDescription>
-                Qualquer informação extra sobre o card.
+                {t('additionalNotesDescription')}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -200,10 +202,10 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
           {isSubmitting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Salvando...
+              {t('savingCardButton')}
             </>
           ) : (
-            'Salvar Card'
+            t('saveCardButton')
           )}
         </Button>
       </form>

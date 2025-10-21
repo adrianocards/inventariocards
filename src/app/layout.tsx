@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/Header';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 
 export const metadata: Metadata = {
   title: 'Card Keeper',
@@ -35,13 +35,15 @@ export default function RootLayout({
           'bg-background text-foreground'
         )}
       >
-        <div className="relative flex min-h-screen w-full flex-col">
-          <Header />
-          <main className="flex-1">
-            {children}
-          </main>
-        </div>
-        <Toaster />
+        <LanguageProvider>
+          <div className="relative flex min-h-screen w-full flex-col">
+            <Header />
+            <main className="flex-1">
+              {children}
+            </main>
+          </div>
+          <Toaster />
+        </LanguageProvider>
       </body>
     </html>
   );

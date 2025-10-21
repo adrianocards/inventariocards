@@ -2,11 +2,13 @@
 import { useState, useEffect } from 'react';
 import { getDb } from '@/lib/indexedDB';
 import type { Card } from '@/lib/types';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export function useCard(cardId: string) {
     const [card, setCard] = useState<Card | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const { t } = useLanguage();
 
     useEffect(() => {
         if (!cardId || typeof window === 'undefined') {
@@ -20,7 +22,7 @@ export function useCard(cardId: string) {
                 const db = await getDb();
                 const id = parseInt(cardId, 10);
                 if (isNaN(id)) {
-                    setError('ID do card inválido.');
+                    setError(t('invalidCardIdError'));
                     setCard(null);
                     return;
                 }
@@ -29,12 +31,12 @@ export function useCard(cardId: string) {
                     setCard(cardData);
                     setError(null);
                 } else {
-                    setError('Card não encontrado.');
+                    setError(t('cardNotFoundError'));
                     setCard(null);
                 }
             } catch (err) {
                  console.error("Error fetching card details from IndexedDB: ", err);
-                 setError('Falha ao carregar o card.');
+                 setError(t('failedToLoadCardError'));
                  setCard(null);
             } finally {
                 setLoading(false);
@@ -60,7 +62,7 @@ export function useCard(cardId: string) {
             window.removeEventListener('cards-changed', handleCardsChanged);
         };
 
-    }, [cardId]);
+    }, [cardId, t]);
 
     return { card, loading, error };
 }

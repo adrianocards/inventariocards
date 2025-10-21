@@ -17,11 +17,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Plus, Search, Frown } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { Card as CardType } from '@/lib/types';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function Home() {
   const { cards, loading } = useCards();
   const [searchTerm, setSearchTerm] = useState('');
   const [placeholderImage, setPlaceholderImage] = useState<string | undefined>();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const cardPlaceholder = PlaceHolderImages.find(p => p.id === 'card-placeholder');
@@ -49,17 +51,17 @@ export default function Home() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Buscar por nome, raridade, edição..."
+            placeholder={t('searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
-            aria-label="Buscar cards"
+            aria-label={t('searchLabel')}
           />
         </div>
         <Link href="/add" passHref>
           <Button>
             <Plus className="mr-2 h-4 w-4" />
-            Adicionar Card
+            {t('addCardButton')}
           </Button>
         </Link>
       </div>
@@ -93,7 +95,7 @@ export default function Home() {
                   <div className="aspect-[4/5.6] w-full relative overflow-hidden rounded-md bg-muted">
                     <Image
                       src={card.imageUrl || placeholderImage || '/placeholder.svg'}
-                      alt={`Imagem do card ${card.name}`}
+                      alt={t('cardImageAlt').replace('{cardName}', card.name)}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover"
@@ -112,15 +114,18 @@ export default function Home() {
       ) : (
         <div className="mt-16 flex flex-col items-center justify-center text-center">
           <Frown className="h-16 w-16 text-muted-foreground" />
-          <h2 className="mt-4 text-2xl font-headline font-semibold">Nenhum card encontrado</h2>
+          <h2 className="mt-4 text-2xl font-headline font-semibold">{t('noCardsFoundTitle')}</h2>
           <p className="mt-2 text-muted-foreground">
-            {searchTerm ? `Nenhum resultado para "${searchTerm}".` : 'Seu inventário está vazio.'}
+            {searchTerm 
+              ? t('noSearchResultsDescription').replace('{searchTerm}', searchTerm)
+              : t('noCardsFoundDescription')
+            }
           </p>
           {!searchTerm && (
              <Link href="/add" passHref>
                 <Button className="mt-6">
                   <Plus className="mr-2 h-4 w-4" />
-                  Adicionar seu primeiro card
+                  {t('addFirstCardButton')}
                 </Button>
             </Link>
           )}

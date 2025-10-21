@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface DeleteCardDialogProps {
   isOpen: boolean;
@@ -18,18 +19,20 @@ interface DeleteCardDialogProps {
 }
 
 export function DeleteCardDialog({ isOpen, onClose, onConfirm }: DeleteCardDialogProps) {
+  const { t } = useLanguage();
+
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+          <AlertDialogTitle>{t('deleteDialogTitle')}</AlertDialogTitle>
           <AlertDialogDescription>
-            Esta ação não pode ser desfeita. Isso excluirá permanentemente o card do seu inventário.
+            {t('deleteDialogDescription')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onClose}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Confirmar</AlertDialogAction>
+          <AlertDialogCancel onClick={onClose}>{t('deleteDialogCancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm}>{t('deleteDialogConfirm')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

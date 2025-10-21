@@ -14,6 +14,7 @@ import { AlertTriangle } from 'lucide-react';
 import { DeleteCardDialog } from '@/components/DeleteCardDialog';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useCard } from '@/lib/hooks/use-card';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function CardDetailPage() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export default function CardDetailPage() {
   const { toast } = useToast();
   const cardId = params.id as string;
   const numericCardId = parseInt(cardId, 10);
+  const { t } = useLanguage();
 
   const { card, loading, error } = useCard(cardId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -39,14 +41,14 @@ export default function CardDetailPage() {
       try {
         await deleteCard(numericCardId);
         toast({
-          title: 'Sucesso!',
-          description: 'O card foi excluído do seu inventário.',
+          title: t('deleteSuccessToastTitle'),
+          description: t('deleteSuccessToastDescription'),
         });
         router.push('/');
       } catch (e) {
         toast({
-          title: 'Erro',
-          description: 'Não foi possível excluir o card. Tente novamente.',
+          title: t('deleteErrorToastTitle'),
+          description: t('deleteErrorToastDescription'),
           variant: 'destructive',
         });
       }
@@ -77,12 +79,12 @@ export default function CardDetailPage() {
       <div className="container mx-auto max-w-4xl px-4 py-8">
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Erro</AlertTitle>
-          <AlertDescription>{error || 'Não foi possível carregar as informações do card.'}</AlertDescription>
+          <AlertTitle>{t('errorAlertTitle')}</AlertTitle>
+          <AlertDescription>{error || t('loadCardError')}</AlertDescription>
         </Alert>
         <Button variant="outline" className="mt-4" onClick={() => router.push('/')}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Voltar para o inventário
+          {t('backButton')}
         </Button>
       </div>
     );
@@ -93,7 +95,7 @@ export default function CardDetailPage() {
       <div className="container mx-auto max-w-5xl px-4 py-8">
         <Button variant="ghost" className="mb-6" onClick={() => router.back()}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Voltar
+          {t('backButton')}
         </Button>
 
         <div className="grid md:grid-cols-5 gap-8 lg:gap-12">
@@ -101,7 +103,7 @@ export default function CardDetailPage() {
             <div className="aspect-[4/5.6] w-full relative overflow-hidden rounded-xl shadow-lg bg-muted">
               <Image
                 src={card.imageUrl || placeholderImage || '/placeholder.svg'}
-                alt={`Imagem do card ${card.name}`}
+                alt={t('cardImageAlt').replace('{cardName}', card.name)}
                 fill
                 sizes="(max-width: 768px) 100vw, 40vw"
                 className="object-cover"
@@ -118,7 +120,7 @@ export default function CardDetailPage() {
 
             {card.notes && (
               <div className="bg-muted/50 p-4 rounded-lg mt-6">
-                <h3 className="font-semibold font-headline mb-2">Descrição Adicional</h3>
+                <h3 className="font-semibold font-headline mb-2">{t('additionalDescriptionLabel')}</h3>
                 <p className="text-muted-foreground whitespace-pre-wrap">{card.notes}</p>
               </div>
             )}
@@ -127,12 +129,12 @@ export default function CardDetailPage() {
               <Link href={`/cards/${card.id}/edit`} passHref>
                 <Button variant="outline" className="flex-1">
                   <Edit className="mr-2 h-4 w-4" />
-                  Editar
+                  {t('editButton')}
                 </Button>
               </Link>
               <Button variant="destructive" className="flex-1" onClick={() => setIsDeleteDialogOpen(true)}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Excluir
+                {t('deleteButton')}
               </Button>
             </div>
           </div>

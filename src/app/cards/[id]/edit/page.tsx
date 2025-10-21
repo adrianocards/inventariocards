@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { CardForm } from '@/components/CardForm';
@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCard } from '@/lib/hooks/use-card';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function EditCardPage() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export default function EditCardPage() {
   const { toast } = useToast();
   const cardId = params.id as string;
   const numericCardId = parseInt(cardId, 10);
+  const { t } = useLanguage();
 
   const { card, loading, error } = useCard(cardId);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,15 +30,15 @@ export default function EditCardPage() {
     try {
       await updateCard(numericCardId, data, imageFile);
       toast({
-        title: 'Sucesso!',
-        description: 'Card atualizado. Voltando para o inventário.',
+        title: t('updateSuccessToastTitle'),
+        description: t('updateSuccessToastDescription'),
       });
       router.push('/');
     } catch (error) {
       console.error(error);
       toast({
-        title: 'Erro',
-        description: 'Não foi possível atualizar o card. Tente novamente.',
+        title: t('updateErrorToastTitle'),
+        description: t('updateErrorToastDescription'),
         variant: 'destructive',
       });
     } finally {
@@ -67,16 +69,16 @@ export default function EditCardPage() {
     <div className="container mx-auto max-w-2xl px-4 py-8">
       <Button variant="ghost" className="mb-4 -ml-4" onClick={() => router.back()}>
         <ArrowLeft className="mr-2 h-4 w-4" />
-        Cancelar
+        {t('cancelButton')}
       </Button>
       <h1 className="mb-6 text-3xl font-bold font-headline text-center">
-        Editar Card
+        {t('editCardTitle')}
       </h1>
       {loading && <PageLoader />}
       {error && (
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Erro</AlertTitle>
+          <AlertTitle>{t('errorAlertTitle')}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
