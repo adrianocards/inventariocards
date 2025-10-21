@@ -67,7 +67,7 @@ export default function Home() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
           {Array.from({ length: 8 }).map((_, index) => (
             <Card key={index}>
               <CardHeader>
@@ -84,26 +84,26 @@ export default function Home() {
           ))}
         </div>
       ) : filteredCards.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
           {filteredCards.map((card: CardType) => (
             <Link key={card.id} href={`/cards/${card.id}`} passHref>
               <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:scale-105">
-                <CardHeader>
-                  <CardTitle className="font-headline truncate text-xl">{card.name}</CardTitle>
+                <CardHeader className="p-3">
+                  <CardTitle className="font-headline truncate text-base">{card.name}</CardTitle>
                 </CardHeader>
-                <CardContent className="flex-grow flex flex-col justify-center">
+                <CardContent className="flex-grow flex flex-col justify-center p-3 pt-0">
                   <div className="aspect-[4/5.6] w-full relative overflow-hidden rounded-md bg-muted">
                     <Image
                       src={card.imageUrl || placeholderImage || '/placeholder.svg'}
                       alt={t('cardImageAlt').replace('{cardName}', card.name)}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, (max-width: 1280px) 16vw, 12.5vw"
                       className="object-cover"
                       data-ai-hint="card game"
                     />
                   </div>
                 </CardContent>
-                <CardFooter className="flex-col items-start text-sm text-muted-foreground pt-4">
+                <CardFooter className="flex-col items-start text-xs text-muted-foreground p-3 pt-0">
                   <div className="flex justify-between w-full">
                     <span>{card.rarity}</span>
                     <span className="font-bold">x{card.quantity}</span>
