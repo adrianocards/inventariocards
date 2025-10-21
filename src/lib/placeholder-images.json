@@ -3,7 +3,7 @@
     {
       "id": "card-placeholder",
       "description": "A placeholder image for a trading card.",
-      "imageUrl": "https://i.imgur.com/kdkxUmp.png",
+      "imageUrl": "/placeholder.svg",
       "imageHint": "card game"
     }
   ]
