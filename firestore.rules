@@ -2,25 +2,25 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /cards/{cardId} {
-      function isOwner() {
-        return request.auth != null && request.auth.uid == resource.data.userId;
-      }
+      // READ: Allow a user to read a card if they are the owner.
+      // A read rule is divided into `get` (for single documents) and `list` (for collections).
+      allow get: if request.auth.uid == resource.data.userId;
       
-      // Um usuário pode ler um card individual se for o dono.
-      allow get: if isOwner();
+      // LIST: Allow a user to list cards only if they are querying for their own cards.
+      // This rule requires the client-side query to include `where("userId", "==", request.auth.uid)`.
+      allow list: if request.auth.uid == request.query.where.value[0] &&
+                     request.query.where.field == "userId";
 
-      // Um usuário pode listar os cards que lhe pertencem.
-      // A consulta no lado do cliente DEVE incluir `where("userId", "==", request.auth.uid)`.
-      // Também precisamos garantir que o campo de ordenação exista.
-      allow list: if request.query.where.field == "userId" &&
-                   request.query.where.value[0] == request.auth.uid &&
-                   "createdAt" in resource.data;
-      
-      // Um usuário pode criar um card se o `userId` do novo card corresponder ao seu próprio UID.
+      // CREATE: Allow a user to create a card if they are authenticated and the new card's
+      // `userId` field is being set to their own user ID.
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
-      
-      // Um usuário pode atualizar ou deletar um card se for o dono.
-      allow update, delete: if isOwner();
+
+      // UPDATE: Allow a user to update a card if they are the owner of the document.
+      // `resource` refers to the document state *before* the update.
+      allow update: if request.auth.uid == resource.data.userId;
+
+      // DELETE: Allow a user to delete a card if they are the owner of the document.
+      allow delete: if request.auth.uid == resource.data.userId;
     }
   }
 }

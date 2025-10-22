@@ -50,16 +50,12 @@ export default function EditCardPage() {
     const cardDataWithUser = { ...data, userId: user.uid };
     await updateCard(cardId, cardDataWithUser, imageFile);
     
-    // The global error handler will catch permission errors. 
-    // We optimistically show a success toast and navigate.
     toast({
       title: t('updateSuccessToastTitle'),
       description: t('updateSuccessToastDescription'),
     });
     router.push('/');
 
-    // We might not get here if an error is thrown, but it's good practice
-    // in case the error handling logic changes.
     setIsSubmitting(false);
   };
 

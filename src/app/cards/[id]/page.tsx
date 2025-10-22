@@ -50,8 +50,7 @@ export default function CardDetailPage() {
     }
 
     await deleteCard(card);
-    // Optimistic UI update: show toast and navigate away.
-    // The global error handler will catch permission errors.
+    
     toast({
       title: t('deleteSuccessToastTitle'),
       description: t('deleteSuccessToastDescription'),

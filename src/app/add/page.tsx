@@ -31,8 +31,6 @@ export default function AddCardPage() {
     const cardDataWithUser = { ...data, userId: user.uid };
     const newCardId = await addCard(cardDataWithUser, imageFile);
 
-    // addCard now returns void on error and the global handler takes over.
-    // We only proceed if a card ID was successfully returned.
     if (newCardId) {
       toast({
           title: t('addSuccessToastTitle'),
@@ -40,8 +38,7 @@ export default function AddCardPage() {
       });
       router.push('/');
     }
-    // If addCard fails, the error is handled by the global error handler.
-    // We stop the loading indicator regardless.
+    
     setIsSubmitting(false);
   };
 
