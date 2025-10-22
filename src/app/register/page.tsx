@@ -15,6 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
+import { PasswordInput } from '@/components/ui/password-input';
 
 export default function RegisterPage() {
   const { t } = useLanguage();
@@ -98,7 +99,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>{t('passwordLabel')}</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
+                      <PasswordInput placeholder="********" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -111,7 +112,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>{t('confirmPasswordLabel')}</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
+                      <PasswordInput placeholder="********" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
