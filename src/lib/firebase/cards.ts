@@ -14,8 +14,8 @@ import {
   updateDoc,
   deleteDoc,
   doc,
-  serverTimestamp,
 } from 'firebase/firestore';
+import { optimizeImage } from '@/lib/image-optimizer';
 
 const startImageUpload = async (
   imageFile: File,
@@ -57,7 +57,7 @@ export const addCard = async (
   cardData: CardData,
   imageFile: File | null
 ): Promise<string> => {
-  const dataToSave: CardData = {
+  const dataToSave: Omit<CardData, 'imageUrl' | 'imagePath'> = {
     ...cardData,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -66,7 +66,8 @@ export const addCard = async (
   const docRef = await addDoc(collection(db, 'cards'), dataToSave);
 
   if (imageFile) {
-    await startImageUpload(imageFile, cardData.name, docRef.id);
+    const optimizedImage = await optimizeImage(imageFile);
+    await startImageUpload(optimizedImage, cardData.name, docRef.id);
   }
 
   return docRef.id;
@@ -90,8 +91,9 @@ export const updateCard = async (
     if (cardData.imagePath) {
       await deleteImage(cardData.imagePath);
     }
+    const optimizedImage = await optimizeImage(newImageFile);
     const { imageUrl, imagePath } = await startImageUpload(
-      newImageFile,
+      optimizedImage,
       cardData.name,
       cardId
     );
