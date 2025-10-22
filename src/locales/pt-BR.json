@@ -51,7 +51,7 @@
   "failedToLoadCardError": "Falha ao carregar o card.",
   "cardPhoto": "Foto do card",
   "changePhotoButton": "Trocar foto",
-  "takePhotoButton": "Tirar foto",
+  "takePhotoButton": "Carregar",
   "removePhotoButton": "Remover foto",
   "loginButton": "Entrar",
   "logoutButton": "Sair",
