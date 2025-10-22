@@ -2,12 +2,18 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Allow users to read, write, update, and delete their own cards.
     match /cards/{cardId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      // Permite a um usuário ler um card específico se ele for o dono.
+      allow get: if request.auth != null && resource.data.userId == request.auth.uid;
+      
+      // Permite a um usuário listar cards apenas se a consulta filtrar por seu userId.
+      allow list: if request.auth != null && request.query.resource.data.userId == request.auth.uid;
+
+      // Um usuário autenticado pode criar um card se o userId corresponder ao seu.
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      
+      // O dono do card pode atualizar ou deletar.
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
     }
   }
 }
