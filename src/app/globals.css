@@ -14,7 +14,7 @@ body {
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 0%;
     --popover-foreground: 0 0% 98%;
-    --primary: 243 42% 28%;
+    --primary: 261 47% 30%;
     --primary-foreground: 0 0% 98%;
     --secondary: 178 65% 18%;
     --secondary-foreground: 0 0% 98%;
@@ -49,7 +49,7 @@ body {
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 0%;
     --popover-foreground: 0 0% 98%;
-    --primary: 243 42% 28%;
+    --primary: 261 47% 30%;
     --primary-foreground: 0 0% 98%;
     --secondary: 178 65% 18%;
     --secondary-foreground: 0 0% 98%;
@@ -85,4 +85,23 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+#auth-layout {
+  font-family: Arial, sans-serif !important;
+  color: #FFFFFF !important;
+}
+
+#auth-layout .text-muted-foreground,
+#auth-layout .text-sm {
+    color: #CCCCCC !important; /* Um cinza claro para textos secundários */
+}
+
+#auth-layout .text-primary,
+#auth-layout a {
+    color: #AACCFF !important; /* Um azul claro para links */
+}
+
+#auth-layout .text-destructive {
+    color: #FFAAAA !important; /* Um vermelho claro para mensagens de erro */
 }
