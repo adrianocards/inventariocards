@@ -36,22 +36,21 @@ const uploadImage = async (
 };
 
 
-const deleteImage = async (imagePath: string): Promise<void> => {
-  if (!imagePath) return;
-  const storageRef = ref(storage, imagePath);
-  try {
-    await deleteObject(storageRef);
-  } catch (error: any) {
-    if (error.code === 'storage/object-not-found') {
-      console.warn(`Image not found, skipping deletion: ${imagePath}`);
-    } else {
-       errorEmitter.emit('permission-error', new FirestorePermissionError({
-          path: `Firebase Storage: ${imagePath}`,
-          operation: 'delete',
-          customMessage: 'Failed to delete image from Firebase Storage. Please check your storage security rules.'
-       }));
-    }
-  }
+const deleteImage = (imagePath: string): Promise<void> => {
+    if (!imagePath) return Promise.resolve();
+    const storageRef = ref(storage, imagePath);
+    return deleteObject(storageRef).catch((error: any) => {
+      if (error.code === 'storage/object-not-found') {
+        // Warning is acceptable here as it's not a user-facing error
+        console.warn(`Image not found, skipping deletion: ${imagePath}`);
+      } else {
+         errorEmitter.emit('permission-error', new FirestorePermissionError({
+            path: `Firebase Storage: ${imagePath}`,
+            operation: 'delete',
+            customMessage: 'Failed to delete image from Firebase Storage. Please check your storage security rules.'
+         }));
+      }
+    });
 };
 
 // --- CRUD Functions ---
@@ -60,20 +59,17 @@ export const addCard = async (
   cardData: CardData,
   imageFile: File | null
 ): Promise<string | void> => {
-  const dataToSave: Omit<Card, 'id' | 'imageUrl' | 'imagePath'> = {
+  const dataToSave: Omit<Card, 'id'> & { imageUrl?: string; imagePath?: string } = {
     ...cardData,
     createdAt: Date.now(),
     updatedAt: Date.now(),
   };
 
-  let imageUrl: string | undefined;
-  let imagePath: string | undefined;
-
   if (imageFile) {
     try {
       const uploadResult = await uploadImage(imageFile, cardData.name);
-      imageUrl = uploadResult.imageUrl;
-      imagePath = uploadResult.imagePath;
+      dataToSave.imageUrl = uploadResult.imageUrl;
+      dataToSave.imagePath = uploadResult.imagePath;
     } catch (e) {
        errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: `Firebase Storage`,
@@ -81,23 +77,17 @@ export const addCard = async (
           requestResourceData: { name: imageFile.name, type: imageFile.type, size: imageFile.size },
           customMessage: 'Failed to upload image to Firebase Storage. Please check your storage security rules.'
        }));
-       return;
+       return; // Stop execution if image upload fails
     }
   }
 
-  const finalCardData = {
-    ...dataToSave,
-    imageUrl,
-    imagePath,
-  };
-
-  return addDoc(collection(db, 'cards'), finalCardData)
+  return addDoc(collection(db, 'cards'), dataToSave)
     .then((docRef) => docRef.id)
     .catch(async (serverError) => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: 'cards',
           operation: 'create',
-          requestResourceData: finalCardData,
+          requestResourceData: dataToSave,
         })
       );
     });
@@ -117,13 +107,16 @@ export const updateCard = async (
   
   const isRemovingImage = cardData.imageUrl === undefined && cardData.imagePath;
 
+  // Handle image removal first
   if (isRemovingImage && cardData.imagePath) {
       await deleteImage(cardData.imagePath);
       updateData.imageUrl = undefined;
       updateData.imagePath = undefined;
   }
 
+  // Handle new image upload
   if (newImageFile) {
+    // Delete old image if it exists
     if (cardData.imagePath) {
       await deleteImage(cardData.imagePath);
     }
@@ -135,14 +128,15 @@ export const updateCard = async (
     } catch(e) {
         errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: `Firebase Storage`,
-          operation: 'update', // or 'create'
+          operation: 'update',
           requestResourceData: { name: newImageFile.name, type: newImageFile.type, size: newImageFile.size },
           customMessage: 'Failed to upload new image to Firebase Storage. Please check your storage security rules.'
        }));
-       return;
+       return; // Stop execution if image upload fails
     }
   }
 
+  // Update the document in Firestore
   updateDoc(cardRef, updateData).catch(async (serverError) => {
      errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: `cards/${cardId}`,
@@ -154,9 +148,12 @@ export const updateCard = async (
 };
 
 export const deleteCard = async (card: Card): Promise<void> => {
+  // Delete the image first if it exists
   if (card.imagePath) {
     await deleteImage(card.imagePath);
   }
+  
+  // Then delete the document
   deleteDoc(doc(db, 'cards', card.id)).catch(async (serverError) => {
     errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: `cards/${card.id}`,

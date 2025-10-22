@@ -33,8 +33,6 @@ export function useCard(cardId: string) {
             }
             setLoading(false);
         }, (err) => {
-            console.error("Error subscribing to card snapshot: ", err);
-            
             // Emit a detailed permission error for debugging
             errorEmitter.emit('permission-error', new FirestorePermissionError({
               path: `cards/${cardId}`,

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, query, onSnapshot, where } from 'firebase/firestore';
+import { collection, query, onSnapshot, where, orderBy } from 'firebase/firestore';
 import type { Card } from '@/lib/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -20,10 +20,10 @@ export function useCards() {
       return;
     };
 
-    // Removed orderBy to simplify the query and avoid needing a composite index.
     const q = query(
       collection(db, "cards"), 
-      where("userId", "==", user.uid)
+      where("userId", "==", user.uid),
+      orderBy("createdAt", "desc")
     );
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -32,14 +32,9 @@ export function useCards() {
         cardsData.push({ id: doc.id, ...doc.data() } as Card);
       });
       
-      // Sort on the client-side after fetching
-      const sortedCards = cardsData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      
-      setCards(sortedCards);
+      setCards(cardsData);
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching cards from Firestore: ", error);
-      
       errorEmitter.emit('permission-error', new FirestorePermissionError({
         path: 'cards',
         operation: 'list'

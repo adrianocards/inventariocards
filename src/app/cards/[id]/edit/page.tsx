@@ -47,16 +47,20 @@ export default function EditCardPage() {
     setIsSubmitting(true);
     
     const cardDataWithUser = { ...data, userId: user.uid };
-    await updateCard(cardId, cardDataWithUser, imageFile);
-    
-    toast({
-      title: t('updateSuccessToastTitle'),
-      description: t('updateSuccessToastDescription'),
+
+    // The promise from updateCard will now resolve even if there's a permission error,
+    // because the error is handled globally. We can show the toast optimistically.
+    updateCard(cardId, cardDataWithUser, imageFile).then(() => {
+        toast({
+          title: t('updateSuccessToastTitle'),
+          description: t('updateSuccessToastDescription'),
+        });
+        router.push('/');
     });
-    router.push('/');
     
-    // In case of a permission error, this will execute after the toast.
-    setIsSubmitting(false);
+    // In case of a permission error, the user can try again. We will reset the state.
+    // A more sophisticated approach might listen for the error to reset, but this is simpler.
+    setTimeout(() => setIsSubmitting(false), 2000); 
   };
 
   const PageLoader = () => (

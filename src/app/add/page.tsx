@@ -29,19 +29,22 @@ export default function AddCardPage() {
     setIsSubmitting(true);
     
     const cardDataWithUser = { ...data, userId: user.uid };
-    const newCardId = await addCard(cardDataWithUser, imageFile);
-
-    if (newCardId) {
-      toast({
-          title: t('addSuccessToastTitle'),
-          description: t('addSuccessToastDescription'),
-      });
-      router.push('/');
-    }
     
-    // In case of a permission error emitted by addCard, 
-    // isSubmitting should be reset to allow the user to try again.
-    setIsSubmitting(false);
+    addCard(cardDataWithUser, imageFile).then((newCardId) => {
+        // This block will only execute on success.
+        // The error is handled by the global error emitter.
+        if (newCardId) {
+            toast({
+                title: t('addSuccessToastTitle'),
+                description: t('addSuccessToastDescription'),
+            });
+            router.push('/');
+        } else {
+            // In case of a permission error emitted by addCard, 
+            // isSubmitting should be reset to allow the user to try again.
+            setIsSubmitting(false);
+        }
+    });
   };
 
   return (
