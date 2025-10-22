@@ -3,6 +3,7 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getStorage } from "firebase/storage";
+import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCrO8_SvxA5TmzVk55AYvahfrAz-Lt0HAI",
@@ -22,15 +23,12 @@ function initializeFirebase() {
             return getApp();
         }
     }
-    // On the server, we need a different approach if necessary, 
-    // but for client-side auth, this should suffice.
-    // For now, to prevent SSR errors, we check if we are on the server
-    // and if so, we check if an app is already initialized.
     return getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 }
 
 const app: FirebaseApp = initializeFirebase();
 const auth: Auth = getAuth(app);
+const db = getFirestore(app);
 const storage: ReturnType<typeof getStorage> = getStorage(app);
 
-export { app, auth, storage };
+export { app, auth, db, storage };

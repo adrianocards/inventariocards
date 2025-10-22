@@ -8,8 +8,9 @@ export type CardData = {
   imagePath?: string;
   createdAt?: number;
   updatedAt?: number;
+  userId?: string;
 };
 
 export type Card = CardData & {
-  id: number;
+  id: string;
 };

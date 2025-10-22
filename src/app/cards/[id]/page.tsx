@@ -15,14 +15,15 @@ import { DeleteCardDialog } from '@/components/DeleteCardDialog';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useCard } from '@/lib/hooks/use-card';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function CardDetailPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
   const cardId = params.id as string;
-  const numericCardId = parseInt(cardId, 10);
   const { t } = useLanguage();
+  const { user } = useAuth();
 
   const { card, loading, error } = useCard(cardId);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -37,21 +38,30 @@ export default function CardDetailPage() {
   }, []);
 
   const handleDelete = async () => {
-    if (!isNaN(numericCardId)) {
-      try {
-        await deleteCard(numericCardId);
+    if (!card) return;
+
+    if (!user || card.userId !== user.uid) {
         toast({
-          title: t('deleteSuccessToastTitle'),
-          description: t('deleteSuccessToastDescription'),
+            title: 'Permission Denied',
+            description: 'You do not have permission to delete this card.',
+            variant: 'destructive',
         });
-        router.push('/');
-      } catch (e) {
-        toast({
-          title: t('deleteErrorToastTitle'),
-          description: t('deleteErrorToastDescription'),
-          variant: 'destructive',
-        });
-      }
+        return;
+    }
+
+    try {
+      await deleteCard(card);
+      toast({
+        title: t('deleteSuccessToastTitle'),
+        description: t('deleteSuccessToastDescription'),
+      });
+      router.push('/');
+    } catch (e) {
+      toast({
+        title: t('deleteErrorToastTitle'),
+        description: t('deleteErrorToastDescription'),
+        variant: 'destructive',
+      });
     }
   };
 
@@ -89,6 +99,8 @@ export default function CardDetailPage() {
       </div>
     );
   }
+
+  const isOwner = user && card.userId === user.uid;
 
   return (
     <>
@@ -139,7 +151,7 @@ export default function CardDetailPage() {
               </div>
             )}
             
-            <div className="mt-8 flex gap-4">
+            {isOwner && <div className="mt-8 flex gap-4">
               <Link href={`/cards/${card.id}/edit`} passHref>
                 <Button variant="outline" className="flex-1">
                   <Edit className="mr-2 h-4 w-4" />
@@ -150,7 +162,7 @@ export default function CardDetailPage() {
                 <Trash2 className="mr-2 h-4 w-4" />
                 {t('deleteButton')}
               </Button>
-            </div>
+            </div>}
           </div>
         </div>
       </div>

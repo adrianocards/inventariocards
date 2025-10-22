@@ -7,17 +7,29 @@ import { addCard } from '@/lib/firebase/cards';
 import type { CardData } from '@/lib/types';
 import { useState } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function AddCardPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { t } = useLanguage();
+  const { user } = useAuth();
 
   const handleSubmit = async (data: CardData, imageFile: File | null) => {
+    if (!user) {
+        toast({
+            title: 'Authentication Error',
+            description: 'You must be logged in to add a card.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
     setIsSubmitting(true);
     try {
-      await addCard(data, imageFile);
+      const cardDataWithUser = { ...data, userId: user.uid };
+      await addCard(cardDataWithUser, imageFile);
       toast({
         title: t('addSuccessToastTitle'),
         description: t('addSuccessToastDescription'),

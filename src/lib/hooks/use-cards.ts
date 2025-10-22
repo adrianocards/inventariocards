@@ -1,42 +1,43 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { getDb } from '@/lib/indexedDB';
+import { useState, useEffect } from 'react';
+import { db } from '@/lib/firebase';
+import { collection, query, onSnapshot, where, orderBy } from 'firebase/firestore';
 import type { Card } from '@/lib/types';
+import { useAuth } from '@/contexts/AuthContext';
 
 export function useCards() {
   const [cards, setCards] = useState<Card[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const fetchCards = useCallback(async () => {
-    if (typeof window === 'undefined') return;
-    try {
-      const db = await getDb();
-      const allCards = await db.getAll('cards');
-      const sortedCards = allCards.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      setCards(sortedCards);
-    } catch (error) {
-      console.error("Error fetching cards from IndexedDB: ", error);
-    } finally {
-      // Only set loading to false on the initial fetch.
-      // Subsequent fetches will update the data in the background.
-      if (loading) {
-        setLoading(false);
-      }
-    }
-  }, [loading]); // Add loading as a dependency to control the finally block
+  const { user } = useAuth();
 
   useEffect(() => {
-    fetchCards();
-    
-    const handleCardsChanged = () => fetchCards();
-    window.addEventListener('cards-changed', handleCardsChanged);
-
-    return () => {
-      window.removeEventListener('cards-changed', handleCardsChanged);
+    if (!user) {
+      setCards([]);
+      setLoading(false);
+      return;
     };
 
-  }, [fetchCards]);
+    const q = query(
+      collection(db, "cards"), 
+      where("userId", "==", user.uid),
+      orderBy("createdAt", "desc")
+    );
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const cardsData: Card[] = [];
+      querySnapshot.forEach((doc) => {
+        cardsData.push({ id: doc.id, ...doc.data() } as Card);
+      });
+      setCards(cardsData);
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching cards from Firestore: ", error);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
 
   return { cards, loading };
 }

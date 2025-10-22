@@ -12,23 +12,43 @@ import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCard } from '@/lib/hooks/use-card';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function EditCardPage() {
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
   const cardId = params.id as string;
-  const numericCardId = parseInt(cardId, 10);
   const { t } = useLanguage();
+  const { user } = useAuth();
 
   const { card, loading, error } = useCard(cardId);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (data: CardData, imageFile: File | null) => {
-    if (isNaN(numericCardId)) return;
+    if (!user) {
+        toast({
+            title: 'Authentication Error',
+            description: 'You must be logged in to edit a card.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
+    if (!card || card.userId !== user.uid) {
+        toast({
+            title: 'Permission Denied',
+            description: 'You do not have permission to edit this card.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
+
     setIsSubmitting(true);
     try {
-      await updateCard(numericCardId, data, imageFile);
+      const cardDataWithUser = { ...data, userId: user.uid };
+      await updateCard(cardId, cardDataWithUser, imageFile);
       toast({
         title: t('updateSuccessToastTitle'),
         description: t('updateSuccessToastDescription'),
