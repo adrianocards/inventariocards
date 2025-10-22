@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { db } from '@/lib/firebase';
-import { collection, query, onSnapshot, where, orderBy } from 'firebase/firestore';
+import { collection, query, onSnapshot, where } from 'firebase/firestore';
 import type { Card } from '@/lib/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -20,10 +20,10 @@ export function useCards() {
       return;
     };
 
+    // Query simplified to remove the orderBy clause
     const q = query(
       collection(db, "cards"), 
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      where("userId", "==", user.uid)
     );
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -31,6 +31,9 @@ export function useCards() {
       querySnapshot.forEach((doc) => {
         cardsData.push({ id: doc.id, ...doc.data() } as Card);
       });
+      
+      // Sort on the client-side
+      cardsData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       
       setCards(cardsData);
       setLoading(false);
