@@ -1,24 +1,22 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Lock down all documents by default
+  
+    // Default deny all reads/writes
     match /{document=**} {
       allow read, write: if false;
     }
 
-    // Allow users to access their own cards
+    // Allow users to read, create, update, and delete their own cards
     match /cards/{cardId} {
-      // A user can get a card if they are the owner
-      allow get: if request.auth != null && get(/databases/$(database)/documents/cards/$(cardId)).data.userId == request.auth.uid;
-
-      // A user can list their own cards
-      allow list: if request.auth != null && request.query.where.size == 1 && request.query.where[0].fieldPath == "userId" && request.query.where[0].op == "==" && request.query.where[0].value == request.auth.uid;
-
-      // A user can create a card if they are the owner
+      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
-
-      // A user can update or delete a card if they are the owner
-      allow update, delete: if request.auth != null && get(/databases/$(database)/documents/cards/$(cardId)).data.userId == request.auth.uid;
+    }
+    
+    // Allow users to list only their own cards
+    match /cards/{cardId} {
+      allow list: if request.auth != null && request.query.get("where")[0][0] == "userId" && request.query.get("where")[0][2] == request.auth.uid;
     }
   }
 }
