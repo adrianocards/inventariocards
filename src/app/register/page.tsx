@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
@@ -16,11 +16,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Loader2 } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
 import { PasswordInput } from '@/components/ui/password-input';
+import { useRouter } from 'next/navigation';
 
 export default function RegisterPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const formSchema = z
     .object({
@@ -44,7 +46,14 @@ export default function RegisterPage() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       await updateProfile(userCredential.user, { displayName: values.name });
-      // AuthProvider will handle redirection
+      await sendEmailVerification(userCredential.user);
+      
+      toast({
+        title: t('registrationSuccessTitle'),
+        description: t('registrationSuccessDescription'),
+      });
+
+      router.push('/verify-email');
     } catch (error: any) {
       toast({
         title: t('errorAlertTitle'),

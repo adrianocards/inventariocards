@@ -78,5 +78,15 @@
   "auth/weak-password": "A senha deve ter no mínimo 6 caracteres.",
   "passwordMismatch": "As senhas não coincidem.",
   "resetEmailSentSuccess": "E-mail de redefinição de senha enviado com sucesso. Verifique sua caixa de entrada.",
-  "genericAuthError": "Ocorreu um erro inesperado. Por favor, tente novamente."
+  "genericAuthError": "Ocorreu um erro inesperado. Por favor, tente novamente.",
+  "registrationSuccessTitle": "Cadastro quase completo!",
+  "registrationSuccessDescription": "Enviamos um link de verificação para o seu e-mail.",
+  "verifyEmailTitle": "Verifique seu e-mail",
+  "verifyEmailDescription": "Enviamos um link de verificação para {email}. Por favor, clique no link para ativar sua conta.",
+  "didNotReceiveEmail": "Não recebeu o e-mail?",
+  "resendVerificationEmailButton": "Reenviar e-mail de verificação",
+  "verificationEmailResent": "Um novo e-mail de verificação foi enviado.",
+  "notLoggedInError": "Você não está logado.",
+  "emailNotVerifiedTitle": "E-mail não verificado",
+  "emailNotVerifiedDescription": "Você precisa verificar seu e-mail antes de fazer login."
 }

@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Loader2 } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
 import { PasswordInput } from '@/components/ui/password-input';
+import { useRouter } from 'next/navigation';
 
 
 const GoogleIcon = () => (
@@ -31,9 +32,10 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
-  const { loginWithGoogle } = useAuth();
+  const { loginWithGoogle, logout } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const router = useRouter();
 
   const formSchema = z.object({
     email: z.string().email(),
@@ -48,8 +50,18 @@ export default function LoginPage() {
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      // AuthProvider will handle redirection
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      if (!userCredential.user.emailVerified) {
+        await logout(false); // Sign out without redirecting
+        toast({
+          title: t('emailNotVerifiedTitle'),
+          description: t('emailNotVerifiedDescription'),
+          variant: 'destructive'
+        });
+        router.push('/verify-email');
+        return;
+      }
+      // AuthProvider will handle redirection to '/'
     } catch (error: any) {
       toast({
         title: t('errorAlertTitle'),

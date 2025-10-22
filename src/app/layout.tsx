@@ -9,7 +9,7 @@ import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { usePathname } from 'next/navigation';
 
-const publicPaths = ['/login', '/register', '/forgot-password'];
+const publicPaths = ['/login', '/register', '/forgot-password', '/verify-email'];
 
 function AppWithProviders({ children }: { children: React.ReactNode }) {
   const { t, language } = useLanguage();

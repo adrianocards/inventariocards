@@ -11,13 +11,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  logout: () => void;
+  logout: (redirect?: boolean) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const publicPaths = ['/login', '/register', '/forgot-password'];
+const publicPaths = ['/login', '/register', '/forgot-password', '/verify-email'];
 
 function AuthLoader() {
   return (
@@ -63,17 +63,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const isPublicPath = publicPaths.includes(pathname);
 
-    if (user && isPublicPath) {
-      router.push('/');
-    } else if (!user && !isPublicPath) {
+    if (user) {
+      if (!user.emailVerified) {
+        if (pathname !== '/verify-email') {
+          router.push('/verify-email');
+        }
+      } else if (isPublicPath) {
+        router.push('/');
+      }
+    } else if (!isPublicPath) {
       router.push('/login');
     }
   }, [user, loading, pathname, router]);
 
-  const logout = async () => {
+  const logout = async (redirect = true) => {
     try {
       await signOut(auth);
-      router.push('/login');
+      if (redirect) {
+        router.push('/login');
+      }
     } catch (error) {
       console.error("Error signing out: ", error);
       toast({
