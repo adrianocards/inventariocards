@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,8 +14,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Info } from 'lucide-react';
 import { AuthLayout } from '@/components/AuthLayout';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
 
 const GoogleIcon = () => (
     <svg className="mr-2 h-4 w-4" viewBox="0 0 48 48">
@@ -32,6 +34,14 @@ export default function LoginPage() {
   const { loginWithGoogle } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [hostname, setHostname] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setHostname(window.location.hostname);
+    }
+  }, []);
+
 
   const formSchema = z.object({
     email: z.string().email(),
@@ -67,79 +77,93 @@ export default function LoginPage() {
 
   return (
     <AuthLayout>
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">{t('loginTitle')}</CardTitle>
-          <CardDescription>{t('loginDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('emailLabel')}</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="seu@email.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex justify-between items-center">
-                        <FormLabel>{t('passwordLabel')}</FormLabel>
-                        <Link href="/forgot-password" passHref>
-                           <span className="text-sm text-primary hover:underline cursor-pointer">
-                            {t('forgotPasswordLink')}
-                           </span>
-                        </Link>
-                    </div>
-                    <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('loginButton')}
-              </Button>
-            </form>
-          </Form>
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
+      <div className="w-full max-w-sm space-y-6">
+        {hostname && (
+            <Alert>
+                <Info className="h-4 w-4" />
+                <AlertTitle>Ação Necessária para Login com Google</AlertTitle>
+                <AlertDescription>
+                    Para o login com Google funcionar, adicione o seguinte domínio aos 'Domínios autorizados' no seu Console do Firebase (Authentication &gt; Settings):
+                    <pre className="mt-2 p-2 bg-muted rounded-md text-foreground text-xs overflow-x-auto">
+                    {hostname}
+                    </pre>
+                </AlertDescription>
+            </Alert>
+        )}
+        <Card>
+            <CardHeader className="text-center">
+            <CardTitle className="text-2xl">{t('loginTitle')}</CardTitle>
+            <CardDescription>{t('loginDescription')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>{t('emailLabel')}</FormLabel>
+                        <FormControl>
+                        <Input type="email" placeholder="seu@email.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                    <FormItem>
+                        <div className="flex justify-between items-center">
+                            <FormLabel>{t('passwordLabel')}</FormLabel>
+                            <Link href="/forgot-password" passHref>
+                            <span className="text-sm text-primary hover:underline cursor-pointer">
+                                {t('forgotPasswordLink')}
+                            </span>
+                            </Link>
+                        </div>
+                        <FormControl>
+                        <Input type="password" placeholder="********" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {t('loginButton')}
+                </Button>
+                </form>
+            </Form>
+            <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                    OU
+                </span>
+                </div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                OU
-              </span>
-            </div>
-          </div>
-          <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={isGoogleLoading}>
-            {isGoogleLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-                <GoogleIcon />
-            )}
-            {t('loginWithGoogleButton')}
-          </Button>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
-            {t('dontHaveAccount')}{' '}
-            <Link href="/register" className="text-primary hover:underline">
-              {t('registerNowLink')}
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+            <Button variant="outline" className="w-full" onClick={handleGoogleLogin} disabled={isGoogleLoading}>
+                {isGoogleLoading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <GoogleIcon />
+                )}
+                {t('loginWithGoogleButton')}
+            </Button>
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+                {t('dontHaveAccount')}{' '}
+                <Link href="/register" className="text-primary hover:underline">
+                {t('registerNowLink')}
+                </Link>
+            </p>
+            </CardContent>
+        </Card>
+      </div>
     </AuthLayout>
   );
 }
