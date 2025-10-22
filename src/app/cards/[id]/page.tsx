@@ -49,21 +49,14 @@ export default function CardDetailPage() {
         return;
     }
 
-    try {
-      await deleteCard(card);
-      toast({
-        title: t('deleteSuccessToastTitle'),
-        description: t('deleteSuccessToastDescription'),
-      });
-      router.push('/');
-    } catch (e) {
-      // This catch block is for unexpected errors, not permission errors.
-      toast({
-        title: t('deleteErrorToastTitle'),
-        description: t('deleteErrorToastDescription'),
-        variant: 'destructive',
-      });
-    }
+    await deleteCard(card);
+    // Optimistic UI update: show toast and navigate away.
+    // The global error handler will catch permission errors.
+    toast({
+      title: t('deleteSuccessToastTitle'),
+      description: t('deleteSuccessToastDescription'),
+    });
+    router.push('/');
   };
 
   if (loading) {

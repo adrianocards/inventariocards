@@ -46,25 +46,21 @@ export default function EditCardPage() {
 
 
     setIsSubmitting(true);
-    try {
-      const cardDataWithUser = { ...data, userId: user.uid };
-      await updateCard(cardId, cardDataWithUser, imageFile);
-      toast({
-        title: t('updateSuccessToastTitle'),
-        description: t('updateSuccessToastDescription'),
-      });
-      router.push('/');
-    } catch (error) {
-      // This catch block is for unexpected errors, not permission errors.
-      console.error(error);
-      toast({
-        title: t('updateErrorToastTitle'),
-        description: t('updateErrorToastDescription'),
-        variant: 'destructive',
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    
+    const cardDataWithUser = { ...data, userId: user.uid };
+    await updateCard(cardId, cardDataWithUser, imageFile);
+    
+    // The global error handler will catch permission errors. 
+    // We optimistically show a success toast and navigate.
+    toast({
+      title: t('updateSuccessToastTitle'),
+      description: t('updateSuccessToastDescription'),
+    });
+    router.push('/');
+
+    // We might not get here if an error is thrown, but it's good practice
+    // in case the error handling logic changes.
+    setIsSubmitting(false);
   };
 
   const PageLoader = () => (
