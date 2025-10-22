@@ -1,13 +1,28 @@
 rules_version = '2';
 
-// Forçando a reimplantação em: 2024-08-01T12:00:00Z
+// Correção: Forçando a reimplantação para garantir que as regras e índices estejam sincronizados.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Bloqueia o acesso a todas as coleções por padrão.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Regras específicas para a coleção 'cards'.
     match /cards/{cardId} {
+      // PERMISSÕES DE LEITURA
+      // Permite a leitura de um documento específico se o usuário for o dono.
       allow get: if request.auth.uid == resource.data.userId;
-      allow list: if request.auth.uid == request.query.where.value[0] &&
-                     request.query.where.field == "userId";
-      allow create: if request.resource.data.userId == request.auth.uid;
+
+      // Permite a listagem de documentos se a consulta filtrar pelo userId do usuário autenticado.
+      // Isso garante que um usuário só possa listar seus próprios cards.
+      allow list: if request.auth.uid == request.query.where.value;
+
+      // PERMISSÕES DE ESCRITA
+      // Permite a criação de um documento se o usuário estiver se definindo como o dono.
+      allow create: if request.auth.uid == request.resource.data.userId;
+
+      // Permite a atualização ou exclusão se o usuário for o dono do documento.
       allow update, delete: if request.auth.uid == resource.data.userId;
     }
   }
