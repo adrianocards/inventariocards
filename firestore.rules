@@ -2,17 +2,21 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /cards/{cardId} {
-      allow get: if request.auth.uid == resource.data.userId;
-      
-      // Permite a listagem de cards se a consulta filtrar pelo userId do usuário autenticado
-      // e também permitir a ordenação pelo campo createdAt.
-      allow list: if request.auth.uid == request.query.where.value[0] &&
-                     request.query.where.field == "userId" &&
-                     (request.query.orderBy.size() == 0 || request.query.orderBy[0].field.string_value() == "createdAt");
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
 
-      allow create: if request.resource.data.userId == request.auth.uid;
+      allow get: if isOwner(resource.data.userId);
+
+      allow list: if request.query.where.field == "userId" &&
+                     request.query.where.value[0] == request.auth.uid &&
+                     "createdAt" in resource.data;
       
-      allow update, delete: if request.auth.uid == resource.data.userId;
+      allow create: if isOwner(request.resource.data.userId);
+      
+      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId);
+      
+      allow delete: if isOwner(resource.data.userId);
     }
   }
 }
