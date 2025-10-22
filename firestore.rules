@@ -2,21 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /cards/{cardId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
+      // Um usuário só pode ler um card se for o dono.
+      allow get: if request.auth.uid == resource.data.userId;
 
-      allow get: if isOwner(resource.data.userId);
+      // Um usuário só pode listar os cards que pertencem a ele.
+      // A consulta no app DEVE usar where("userId", "==", request.auth.uid).
+      allow list: if request.auth.uid == request.query.where.value[0] &&
+                     request.query.where.field == "userId";
 
-      allow list: if request.query.where.field == "userId" &&
-                     request.query.where.value[0] == request.auth.uid &&
-                     "createdAt" in resource.data;
-      
-      allow create: if isOwner(request.resource.data.userId);
-      
-      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId);
-      
-      allow delete: if isOwner(resource.data.userId);
+      // Um usuário só pode criar um card se o userId do novo card for o seu próprio.
+      allow create: if request.resource.data.userId == request.auth.uid;
+
+      // Um usuário só pode atualizar ou deletar um card se for o dono.
+      allow update, delete: if request.auth.uid == resource.data.userId;
     }
   }
 }
