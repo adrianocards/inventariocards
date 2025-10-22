@@ -29,13 +29,20 @@ export default function AddCardPage() {
     setIsSubmitting(true);
     try {
       const cardDataWithUser = { ...data, userId: user.uid };
-      await addCard(cardDataWithUser, imageFile);
-      toast({
-        title: t('addSuccessToastTitle'),
-        description: t('addSuccessToastDescription'),
-      });
-      router.push('/');
+      const newCardId = await addCard(cardDataWithUser, imageFile);
+
+      if (newCardId) {
+        toast({
+            title: t('addSuccessToastTitle'),
+            description: t('addSuccessToastDescription'),
+        });
+        router.push('/');
+      }
+      // If addCard fails, the error is handled by the global error handler
+      // and we don't show a generic error toast.
+
     } catch (error) {
+      // This catch block is for unexpected errors, not permission errors.
       console.error(error);
       toast({
         title: t('addErrorToastTitle'),

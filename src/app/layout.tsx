@@ -8,6 +8,7 @@ import { Header } from '@/components/Header';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { usePathname } from 'next/navigation';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 const publicPaths = ['/login', '/register', '/forgot-password', '/verify-email'];
 
@@ -61,6 +62,7 @@ export default function RootLayout({
           'bg-background text-foreground'
         )}
       >
+        <FirebaseErrorListener />
         <LanguageProvider>
           <AuthProvider>
             <AppWithProviders>{children}</AppWithProviders>

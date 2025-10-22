@@ -55,6 +55,7 @@ export default function EditCardPage() {
       });
       router.push('/');
     } catch (error) {
+      // This catch block is for unexpected errors, not permission errors.
       console.error(error);
       toast({
         title: t('updateErrorToastTitle'),

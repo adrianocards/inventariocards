@@ -57,6 +57,7 @@ export default function CardDetailPage() {
       });
       router.push('/');
     } catch (e) {
+      // This catch block is for unexpected errors, not permission errors.
       toast({
         title: t('deleteErrorToastTitle'),
         description: t('deleteErrorToastDescription'),

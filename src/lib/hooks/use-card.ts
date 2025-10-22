@@ -5,6 +5,8 @@ import { db } from '@/lib/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
 import type { Card } from '@/lib/types';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export function useCard(cardId: string) {
     const [card, setCard] = useState<Card | null>(null);
@@ -15,6 +17,7 @@ export function useCard(cardId: string) {
     useEffect(() => {
         if (!cardId) {
             setLoading(false);
+            setError(t('invalidCardIdError'));
             return;
         };
 
@@ -30,7 +33,15 @@ export function useCard(cardId: string) {
             }
             setLoading(false);
         }, (err) => {
-            console.error("Error fetching card from Firestore: ", err);
+            console.error("Error subscribing to card snapshot: ", err);
+            
+            // Emit a detailed permission error for debugging
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+              path: `cards/${cardId}`,
+              operation: 'get'
+            }));
+
+            // Set a user-friendly error message
             setError(t('failedToLoadCardError'));
             setCard(null);
             setLoading(false);
