@@ -6,14 +6,24 @@ import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/Header';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { usePathname } from 'next/navigation';
 
-function AppWithLanguage({ children }: { children: React.ReactNode }) {
+const publicPaths = ['/login', '/register', '/forgot-password'];
+
+function AppWithProviders({ children }: { children: React.ReactNode }) {
   const { t, language } = useLanguage();
+  const pathname = usePathname();
 
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = t('appName');
   }, [language, t]);
+  
+  if (publicPaths.includes(pathname)) {
+    return <>{children}</>;
+  }
+
 
   return (
     <>
@@ -52,7 +62,10 @@ export default function RootLayout({
         )}
       >
         <LanguageProvider>
-          <AppWithLanguage>{children}</AppWithLanguage>
+          <AuthProvider>
+            <AppWithProviders>{children}</AppWithProviders>
+             <Toaster />
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>
