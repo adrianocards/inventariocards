@@ -5,26 +5,32 @@ import { getAuth, type Auth } from 'firebase/auth';
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCrO8_SvxA5TmzVk55AYvahfrAz-Lt0HAI",
+  authDomain: "inventariocards.firebaseapp.com",
+  projectId: "inventariocards",
+  storageBucket: "inventariocards.appspot.com",
+  messagingSenderId: "304549528265",
+  appId: "1:304549528265:web:a2ab89fda5185cbd7bc318",
+  measurementId: "G-1S1M7SVF9H"
 };
 
-let app: FirebaseApp;
-let auth: Auth;
-let storage: ReturnType<typeof getStorage>;
-
-if (typeof window !== 'undefined' && !getApps().length) {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  storage = getStorage(app);
-} else {
-  app = getApp();
-  auth = getAuth(app);
-  storage = getStorage(app);
+function initializeFirebase() {
+    if (typeof window !== "undefined") {
+        if (getApps().length === 0) {
+            return initializeApp(firebaseConfig);
+        } else {
+            return getApp();
+        }
+    }
+    // On the server, we need a different approach if necessary, 
+    // but for client-side auth, this should suffice.
+    // For now, to prevent SSR errors, we check if we are on the server
+    // and if so, we check if an app is already initialized.
+    return getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 }
+
+const app: FirebaseApp = initializeFirebase();
+const auth: Auth = getAuth(app);
+const storage: ReturnType<typeof getStorage> = getStorage(app);
 
 export { app, auth, storage };
