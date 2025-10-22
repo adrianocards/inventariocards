@@ -44,7 +44,6 @@ export default function EditCardPage() {
         return;
     }
 
-
     setIsSubmitting(true);
     
     const cardDataWithUser = { ...data, userId: user.uid };
@@ -55,7 +54,8 @@ export default function EditCardPage() {
       description: t('updateSuccessToastDescription'),
     });
     router.push('/');
-
+    
+    // In case of a permission error, this will execute after the toast.
     setIsSubmitting(false);
   };
 

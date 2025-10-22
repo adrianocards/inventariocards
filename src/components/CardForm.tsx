@@ -16,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Card, CardData } from '@/lib/types';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Camera, Loader2, Trash2 } from 'lucide-react';
 import { Card as UICard, CardContent } from './ui/card';
@@ -56,6 +56,13 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
     },
   });
 
+  useEffect(() => {
+    // If the submission fails, we don't want to lose the user's selected image
+    if (initialData?.imageUrl) {
+      setImagePreview(initialData.imageUrl);
+    }
+  }, [initialData]);
+
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -79,11 +86,13 @@ export function CardForm({ initialData, onSubmit, isSubmitting }: CardFormProps)
         notes: values.notes || "",
     };
     
-    // Always pass the current visual state of the image.
-    cardData.imageUrl = imagePreview || undefined;
-
-    if(initialData) {
-        cardData.imagePath = initialData.imagePath;
+    // If the user removed the image, the preview will be null
+    if (imagePreview === null) {
+      cardData.imageUrl = undefined;
+      cardData.imagePath = initialData?.imagePath; // Keep path to allow deletion in the backend
+    } else {
+      cardData.imageUrl = imagePreview; // Keep existing or new preview
+      cardData.imagePath = initialData?.imagePath;
     }
     
     onSubmit(cardData, imageFile);

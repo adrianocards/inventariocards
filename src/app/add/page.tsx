@@ -39,6 +39,8 @@ export default function AddCardPage() {
       router.push('/');
     }
     
+    // In case of a permission error emitted by addCard, 
+    // isSubmitting should be reset to allow the user to try again.
     setIsSubmitting(false);
   };
 
