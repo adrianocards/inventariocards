@@ -1,19 +1,26 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
     match /cards/{cardId} {
-      // Permite a um usuário ler um card específico se ele for o dono.
-      allow get: if request.auth != null && resource.data.userId == request.auth.uid;
+      function isOwner() {
+        return request.auth != null && request.auth.uid == resource.data.userId;
+      }
       
-      // Permite a um usuário listar cards apenas se a consulta filtrar por seu userId.
-      allow list: if request.auth != null && request.query.resource.data.userId == request.auth.uid;
+      // Um usuário pode ler um card individual se for o dono.
+      allow get: if isOwner();
 
-      // Um usuário autenticado pode criar um card se o userId corresponder ao seu.
+      // Um usuário pode listar os cards que lhe pertencem.
+      // A consulta no lado do cliente DEVE incluir `where("userId", "==", request.auth.uid)`.
+      // Também precisamos garantir que o campo de ordenação exista.
+      allow list: if request.query.where.field == "userId" &&
+                   request.query.where.value[0] == request.auth.uid &&
+                   "createdAt" in resource.data;
+      
+      // Um usuário pode criar um card se o `userId` do novo card corresponder ao seu próprio UID.
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
       
-      // O dono do card pode atualizar ou deletar.
-      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      // Um usuário pode atualizar ou deletar um card se for o dono.
+      allow update, delete: if isOwner();
     }
   }
 }
